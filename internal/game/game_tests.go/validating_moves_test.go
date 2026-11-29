@@ -1003,3 +1003,239 @@ func TestValidateQueenMove(t *testing.T) {
 		}
 	}
 }
+func TestValidateKingMove(t *testing.T) {
+	tests := []struct {
+		name     string
+		from     string
+		to       string
+		expected bool
+	}{{
+		name:     "King North d4-d5",
+		from:     "7k/8/8/8/3K4/8/8/8 w - - 0 1",
+		to:       "7k/8/8/3K4/8/8/8/8 w - - 0 1",
+		expected: true,
+	},
+		{
+			name:     "King South d4-d3",
+			from:     "7k/8/8/8/3K4/8/8/8 w - - 0 1",
+			to:       "7k/8/8/8/8/3K4/8/8 w - - 0 1",
+			expected: true,
+		},
+		{
+			name:     "King East d4-e4",
+			from:     "7k/8/8/8/3K4/8/8/8 w - - 0 1",
+			to:       "7k/8/8/8/4K3/8/8/8 w - - 0 1",
+			expected: true,
+		},
+		{
+			name:     "King West d4-c4",
+			from:     "7k/8/8/8/3K4/8/8/8 w - - 0 1",
+			to:       "7k/8/8/8/2K5/8/8/8 w - - 0 1",
+			expected: true,
+		},
+		{
+			name:     "King NE d4-e5",
+			from:     "7k/8/8/8/3K4/8/8/8 w - - 0 1",
+			to:       "7k/8/8/4K3/8/8/8/8 w - - 0 1",
+			expected: true,
+		},
+		{
+			name:     "King NW d4-c5",
+			from:     "7k/8/8/8/3K4/8/8/8 w - - 0 1",
+			to:       "7k/8/8/2K5/8/8/8/8 w - - 0 1",
+			expected: true,
+		},
+		{
+			name:     "King SE d4-e3",
+			from:     "7k/8/8/8/3K4/8/8/8 w - - 0 1",
+			to:       "7k/8/8/8/8/4K3/8/8 w - - 0 1",
+			expected: true,
+		},
+		{
+			name:     "King SW d4-c3",
+			from:     "7k/8/8/8/3K4/8/8/8 w - - 0 1",
+			to:       "7k/8/8/8/8/2K5/8/8 w - - 0 1",
+			expected: true,
+		}, {
+			name:     "King illegal vertical d4-d6",
+			from:     "7k/8/8/8/3K4/8/8/8 w - - 0 1",
+			to:       "7k/8/3K4/8/8/8/8/8 w - - 0 1",
+			expected: false,
+		},
+		{
+			name:     "King illegal horizontal d4-f4",
+			from:     "7k/8/8/8/3K4/8/8/8 w - - 0 1",
+			to:       "7k/8/8/8/5K2/8/8/8 w - - 0 1",
+			expected: false,
+		},
+		{
+			name:     "King illegal diagonal d4-f6",
+			from:     "7k/8/8/8/3K4/8/8/8 w - - 0 1",
+			to:       "7k/8/5K2/8/8/8/8/8 w - - 0 1",
+			expected: false,
+		},
+		{
+			name:     "King illegal knight movement d4-f5",
+			from:     "7k/8/8/8/3K4/8/8/8 w - - 0 1",
+			to:       "7k/8/8/5K2/8/8/8/8 w - - 0 1",
+			expected: false,
+		}, {
+			name:     "King destination occupied by friendly pawn",
+			from:     "7k/8/8/8/3KP3/8/8/8 w - - 0 1",
+			to:       "7k/8/8/8/4K3/8/8/8 w - - 0 1",
+			expected: false,
+		},
+		{
+			name:     "King captures undefended enemy pawn",
+			from:     "7k/8/8/8/3Kp3/8/8/8 w - - 0 1",
+			to:       "7k/8/8/8/4K3/8/8/8 w - - 0 1",
+			expected: true,
+		},
+		{
+			name:     "King captures pawn defended by rook",
+			from:     "4r2k/8/8/8/3Kp3/8/8/8 w - - 0 1",
+			to:       "4r2k/8/8/8/4K3/8/8/8 w - - 0 1",
+			expected: false,
+		}, {
+			name:     "King moves into rook attack",
+			from:     "4r2k/8/8/8/3K4/8/8/8 w - - 0 1",
+			to:       "4r2k/8/8/8/4K3/8/8/8 w - - 0 1",
+			expected: false,
+		},
+		{
+			name:     "King moves into bishop attack",
+			from:     "7k/7b/8/8/3K4/8/8/8 w - - 0 1",
+			to:       "7k/7b/8/8/4K3/8/8/8 w - - 0 1",
+			expected: false,
+		},
+		{
+			name:     "King moves into queen attack",
+			from:     "4q2k/8/8/8/3K4/8/8/8 w - - 0 1",
+			to:       "4q2k/8/8/8/4K3/8/8/8 w - - 0 1",
+			expected: false,
+		},
+		{
+			name:     "King moves into knight attack",
+			from:     "7k/8/5n2/8/3K4/8/8/8 w - - 0 1",
+			to:       "7k/8/5n2/8/4K3/8/8/8 w - - 0 1",
+			expected: false,
+		},
+		{
+			name:     "King moves into black pawn attack",
+			from:     "7k/8/8/5p2/3K4/8/8/8 w - - 0 1",
+			to:       "7k/8/8/5p2/4K3/8/8/8 w - - 0 1",
+			expected: false,
+		},
+		{
+			name:     "King moves into enemy king range",
+			from:     "8/8/8/5k2/3K4/8/8/8 w - - 0 1",
+			to:       "8/8/8/5k2/4K3/8/8/8 w - - 0 1",
+			expected: false,
+		}, {
+			name:     "King moves in front of enemy pawn",
+			from:     "7k/8/8/4p3/3K4/8/8/8 w - - 0 1",
+			to:       "7k/8/8/4p3/4K3/8/8/8 w - - 0 1",
+			expected: true,
+		},
+		{
+			name:     "King moves into blocked rook ray",
+			from:     "4r2k/8/4p3/8/3K4/8/8/8 w - - 0 1",
+			to:       "4r2k/8/4p3/8/4K3/8/8/8 w - - 0 1",
+			expected: true,
+		},
+		{
+			name:     "King moves into blocked bishop ray",
+			from:     "7k/7b/6p1/8/3K4/8/8/8 w - - 0 1",
+			to:       "7k/7b/6p1/8/4K3/8/8/8 w - - 0 1",
+			expected: true,
+		}, {
+			name:     "King moves into pinned enemy knight attack",
+			from:     "5k2/8/5n2/8/3K4/8/8/5R2 w - - 0 1",
+			to:       "5k2/8/5n2/8/4K3/8/8/5R2 w - - 0 1",
+			expected: false,
+		}, {
+			name:     "King vacates source exposing rook ray",
+			from:     "7k/8/8/8/r2K4/8/8/8 w - - 0 1",
+			to:       "7k/8/8/8/r3K3/8/8/8 w - - 0 1",
+			expected: false,
+		},
+		{
+			name:     "King escapes rook check",
+			from:     "7k/8/8/8/r2K4/8/8/8 w - - 0 1",
+			to:       "7k/8/8/3K4/r7/8/8/8 w - - 0 1",
+			expected: true,
+		},
+		{
+			name:     "King captures undefended checking rook",
+			from:     "7k/8/8/8/3Kr3/8/8/8 w - - 0 1",
+			to:       "7k/8/8/8/4K3/8/8/8 w - - 0 1",
+			expected: true,
+		},
+		{
+			name:     "King escapes double check",
+			from:     "7b/7k/8/8/r2K4/8/8/8 w - - 0 1",
+			to:       "7b/7k/8/2K5/r7/8/8/8 w - - 0 1",
+			expected: true,
+		}, {
+			name:     "King legal corner movement a1-b2",
+			from:     "7k/8/8/8/8/8/8/K7 w - - 0 1",
+			to:       "7k/8/8/8/8/8/1K6/8 w - - 0 1",
+			expected: true,
+		},
+		{
+			name:     "King legal edge movement a4-a5",
+			from:     "7k/8/8/8/K7/8/8/8 w - - 0 1",
+			to:       "7k/8/8/K7/8/8/8/8 w - - 0 1",
+			expected: true,
+		},
+		{
+			name:     "King illegal file wrap h4-a5",
+			from:     "7k/8/8/8/7K/8/8/8 w - - 0 1",
+			to:       "7k/8/8/K7/8/8/8/8 w - - 0 1",
+			expected: false,
+		},
+		{
+			name:     "King does not move",
+			from:     "7k/8/8/8/3K4/8/8/8 w - - 0 1",
+			to:       "7k/8/8/8/3K4/8/8/8 w - - 0 1",
+			expected: false,
+		}, {
+			name:     "Black king legal diagonal d5-e4",
+			from:     "8/8/8/3k4/8/8/8/K7 b - - 0 1",
+			to:       "8/8/8/8/4k3/8/8/K7 b - - 0 1",
+			expected: true,
+		},
+		{
+			name:     "Black king moves into white pawn attack",
+			from:     "8/8/8/3k4/8/5P2/8/K7 b - - 0 1",
+			to:       "8/8/8/8/4k3/5P2/8/K7 b - - 0 1",
+			expected: false,
+		},
+		{
+			name:     "Black king moves in front of white pawn",
+			from:     "8/8/8/3k4/8/4P3/8/K7 b - - 0 1",
+			to:       "8/8/8/8/4k3/4P3/8/K7 b - - 0 1",
+			expected: true,
+		}}
+	for _, test := range tests {
+		parseFrom, err := ParseFEN(test.from)
+		if err != nil {
+			panic(err)
+		}
+		parseTo, err := ParseFEN(test.to)
+		if err != nil {
+			panic(err)
+		}
+
+		valid, err := game.ValidateKnightMove(parseFrom, parseTo)
+		if err != nil {
+			panic(err)
+		}
+		if valid != test.expected {
+			t.Errorf(
+				"%s: expected %v, got %v",
+				test.name, test.expected, valid,
+			)
+		}
+	}
+}
