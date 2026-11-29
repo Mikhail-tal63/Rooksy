@@ -127,7 +127,7 @@ func ValidateKingMove(fen, secondFEN *Fen) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	legal, err := h.ValidateLegalKingMoves(*move, *fen)
+	legal, err := h.ValidateLegalKingMoves(*move, fen.Board)
 	if err != nil {
 		return false, nil
 	}

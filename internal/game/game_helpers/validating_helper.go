@@ -268,7 +268,7 @@ func ValidateLegalPawnMoves(move Move, fen Fen) (bool, error) {
 	}
 
 }
-func ValidateLegalKingMoves(move Move, fen Fen) (bool, error) {
+func ValidateLegalKingMoves(move Move, board [8][8]Piece) (bool, error) {
 	from := move.From
 	to := move.To
 	if to.File > 7 || to.Rank < 0 {
@@ -277,25 +277,15 @@ func ValidateLegalKingMoves(move Move, fen Fen) (bool, error) {
 	if from.File > 7 || from.Rank < 0 {
 		return false, nil
 	}
-	switch {
-	case to.File == from.File+1 && to.Rank == from.Rank:
-		return true, nil
-	case to.File == from.File+1 && to.Rank == from.Rank+1:
-		return true, nil
-	case to.File == from.File+1 && to.Rank == from.Rank-1:
-		return true, nil
-	case to.File == from.File && to.Rank == from.Rank-1:
-		return true, nil
-	case to.File == from.File && to.Rank == from.Rank+1:
-		return true, nil
-	case to.File == from.File-1 && to.Rank == from.Rank:
-		return true, nil
-	case to.File == from.File-1 && to.Rank == from.Rank-1:
-		return true, nil
-	case to.File == from.File-1 && to.Rank == from.Rank+1:
-		return true, nil
+	if board[to.File][to.Rank].Type != Empty && board[to.File][to.Rank].Color == board[from.File][from.Rank].Color {
+		return false, nil
 	}
-	return false, nil
+	f := math.Abs(float64(from.File) - float64(to.File))
+	t := math.Abs(float64(from.Rank) - float64(to.Rank))
+	if f > 1 || t > 1 || (t == 0 && f == 0) {
+		return false, nil
+	}
+	return true, nil
 }
 
 // checking pined piece
