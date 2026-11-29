@@ -827,3 +827,23 @@ func CheckDiagnalControl(board [8][8]Piece, square Position) (bool, error) {
 	}
 	return true, nil
 }
+func CheckPawnControl(board [8][8]Piece, square Position, color Colors) (bool, error) {
+	file := square.File
+	rank := square.Rank
+	if color == White {
+		if board[file+1][rank+1].Color != color && board[file+1][rank+1].Type == Pawn {
+			return false, nil
+		}
+		if board[file+1][rank-1].Color != color && board[file+1][rank-1].Type == Pawn {
+			return false, nil
+		}
+	} else {
+		if board[file-1][rank+1].Color != color && board[file-1][rank+1].Type == Pawn {
+			return false, nil
+		}
+		if board[file-1][rank-1].Color != color && board[file-1][rank-1].Type == Pawn {
+			return false, nil
+		}
+	}
+	return true, nil
+}
