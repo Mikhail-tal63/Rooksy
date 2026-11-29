@@ -828,6 +828,11 @@ func CheckDiagnalControl(board [8][8]Piece, square Position, color Colors) (bool
 	left := rank - 1
 	for up < 8 && right < 8 {
 		if board[up][right].Type != Empty {
+			if board[up][right].Type == King {
+				up++
+				right++
+				continue
+			}
 			if board[up][right].Color != color && board[up][right].Type == Bishop || board[up][right].Type == Queen {
 				return false, nil
 			}
@@ -836,10 +841,16 @@ func CheckDiagnalControl(board [8][8]Piece, square Position, color Colors) (bool
 		up++
 		right++
 	}
+
 	up = file + 1
 	left = rank - 1
 	for up < 8 && left > 0 {
 		if board[up][left].Type != Empty {
+			if board[up][left].Type == King {
+				up++
+				left--
+				continue
+			}
 			if board[up][left].Color != color && board[up][left].Type == Bishop || board[up][left].Type == Queen {
 				return false, nil
 			}
@@ -848,10 +859,16 @@ func CheckDiagnalControl(board [8][8]Piece, square Position, color Colors) (bool
 		up++
 		left--
 	}
+
 	down = file - 1
 	right = rank + 1
 	for down > 0 && right < 8 {
 		if board[down][right].Type != Empty {
+			if board[down][right].Type == King {
+				down--
+				right++
+				continue
+			}
 			if board[down][right].Color != color && board[down][right].Type == Bishop || board[down][right].Type == Queen {
 				return false, nil
 			}
@@ -860,11 +877,17 @@ func CheckDiagnalControl(board [8][8]Piece, square Position, color Colors) (bool
 		down--
 		right++
 	}
+
 	down = file - 1
 	left = rank - 1
-	for down > 0 && right > 0 {
-		if board[down][right].Type != Empty {
-			if board[down][right].Color != color && board[down][right].Type == Bishop || board[down][right].Type == Queen {
+	for down > 0 && left > 0 {
+		if board[down][left].Type != Empty {
+			if board[down][left].Type == King {
+				down--
+				left--
+				continue
+			}
+			if board[down][left].Color != color && board[down][left].Type == Bishop || board[down][left].Type == Queen {
 				return false, nil
 			}
 			break
@@ -872,6 +895,7 @@ func CheckDiagnalControl(board [8][8]Piece, square Position, color Colors) (bool
 		down--
 		left--
 	}
+
 	return true, nil
 }
 func CheckPawnControl(board [8][8]Piece, square Position, color Colors) (bool, error) {
