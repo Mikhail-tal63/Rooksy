@@ -127,5 +127,7 @@ func ValidateKingMove(fen, secondFEN *Fen) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+
 	return true, nil
-}*/
+}
+*/

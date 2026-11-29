@@ -698,6 +698,38 @@ func P3_CheckLowerLeftDiagnal(board [8][8]Piece, from Position, color Colors, ki
 }
 
 // validate king squire
+func ValidateKingSquare(move Move, fen Fen) (bool, error) {
+	color := fen.Board[move.From.File][move.From.Rank].Color
+	knightcontrol, err := CheckKnightControl(fen.Board, move.To, color)
+	if err != nil {
+		return false, err
+	}
+	if !knightcontrol {
+		return false, nil
+	}
+	vhControl, err := CheckVirHorzControl(fen.Board, move.To, color)
+	if err != nil {
+		return false, err
+	}
+	if !vhControl {
+		return false, nil
+	}
+	diagnalControl, err := CheckDiagnalControl(fen.Board, move.To, color)
+	if err != nil {
+		return false, err
+	}
+	if !diagnalControl {
+		return false, nil
+	}
+	pawnControl, err := CheckPawnControl(fen.Board, move.To, color)
+	if err != nil {
+		return false, err
+	}
+	if !pawnControl {
+		return false, nil
+	}
+	return true, nil
+}
 func CheckKnightControl(board [8][8]Piece, square Position, color Colors) (bool, error) {
 	file := square.File
 	rank := square.Rank
