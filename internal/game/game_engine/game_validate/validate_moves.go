@@ -121,13 +121,25 @@ func ValidatePawnMove(fen, secondFEN *Fen) (bool, error) {
 		return false, nil
 	}
 	return true, nil
-} /*
+}
 func ValidateKingMove(fen, secondFEN *Fen) (bool, error) {
 	move, err := h.LocateMove(fen, secondFEN)
 	if err != nil {
 		return false, err
 	}
-
+	legal, err := h.ValidateLegalKingMoves(*move, *fen)
+	if err != nil {
+		return false, nil
+	}
+	if !legal {
+		return false, nil
+	}
+	valid, err := h.ValidateKingSquare(*move, *fen)
+	if err != nil {
+		return false, err
+	}
+	if !valid {
+		return false, nil
+	}
 	return true, nil
 }
-*/
