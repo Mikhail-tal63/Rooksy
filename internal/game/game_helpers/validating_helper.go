@@ -268,6 +268,35 @@ func ValidateLegalPawnMoves(move Move, fen Fen) (bool, error) {
 	}
 
 }
+func ValidateLegalKingMoves(move Move, fen Fen) (bool, error) {
+	from := move.From
+	to := move.To
+	if to.File > 7 || to.Rank < 0 {
+		return false, nil
+	}
+	if from.File > 7 || from.Rank < 0 {
+		return false, nil
+	}
+	switch {
+	case to.File == from.File+1 && to.Rank == from.Rank:
+		return true, nil
+	case to.File == from.File+1 && to.Rank == from.Rank+1:
+		return true, nil
+	case to.File == from.File+1 && to.Rank == from.Rank-1:
+		return true, nil
+	case to.File == from.File && to.Rank == from.Rank-1:
+		return true, nil
+	case to.File == from.File && to.Rank == from.Rank+1:
+		return true, nil
+	case to.File == from.File-1 && to.Rank == from.Rank:
+		return true, nil
+	case to.File == from.File-1 && to.Rank == from.Rank-1:
+		return true, nil
+	case to.File == from.File-1 && to.Rank == from.Rank+1:
+		return true, nil
+	}
+	return false, nil
+}
 
 // checking pined piece
 func CheckPinedPeice(fen *Fen, move Move) (bool, error) {
