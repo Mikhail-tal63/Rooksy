@@ -1227,7 +1227,7 @@ func TestValidateKingMove(t *testing.T) {
 			panic(err)
 		}
 
-		valid, err := game.ValidateKnightMove(parseFrom, parseTo)
+		valid, err := game.ValidateKingMove(parseFrom, parseTo)
 		if err != nil {
 			panic(err)
 		}

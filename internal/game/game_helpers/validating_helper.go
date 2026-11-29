@@ -277,12 +277,25 @@ func ValidateLegalKingMoves(move Move, fen Fen) (bool, error) {
 	if from.File > 7 || from.Rank < 0 {
 		return false, nil
 	}
-	f := math.Abs(float64(from.File) - float64(to.File))
-	t := math.Abs(float64(from.Rank) - float64(to.Rank))
-	if f > 1 || t > 1 || (t == 0 && f == 0) {
-		return false, nil
+	switch {
+	case to.File == from.File+1 && to.Rank == from.Rank:
+		return true, nil
+	case to.File == from.File+1 && to.Rank == from.Rank+1:
+		return true, nil
+	case to.File == from.File+1 && to.Rank == from.Rank-1:
+		return true, nil
+	case to.File == from.File && to.Rank == from.Rank-1:
+		return true, nil
+	case to.File == from.File && to.Rank == from.Rank+1:
+		return true, nil
+	case to.File == from.File-1 && to.Rank == from.Rank:
+		return true, nil
+	case to.File == from.File-1 && to.Rank == from.Rank-1:
+		return true, nil
+	case to.File == from.File-1 && to.Rank == from.Rank+1:
+		return true, nil
 	}
-	return true, nil
+	return false, nil
 }
 
 // checking pined piece
@@ -754,6 +767,10 @@ func CheckVirHorzControl(board [8][8]Piece, square Position, color Colors) (bool
 		}
 		if up < 8 {
 			if board[up][rank].Type != Empty {
+				if board[up][rank].Type == King {
+					up++
+					continue
+				}
 				if board[up][rank].Color != color && board[up][rank].Type == Rook || board[up][rank].Type == Queen {
 					return false, nil
 				}
@@ -763,6 +780,10 @@ func CheckVirHorzControl(board [8][8]Piece, square Position, color Colors) (bool
 		}
 		if down >= 0 {
 			if board[down][rank].Type != Empty {
+				if board[down][rank].Type == King {
+					down--
+					continue
+				}
 				if board[down][rank].Color != color && board[down][rank].Type == Rook || board[down][rank].Type == Queen {
 					return false, nil
 				}
@@ -771,6 +792,10 @@ func CheckVirHorzControl(board [8][8]Piece, square Position, color Colors) (bool
 			down--
 		}
 		if right < 8 {
+			if board[file][right].Type == King {
+				right++
+				continue
+			}
 			if board[file][right].Type != Empty {
 				if board[file][right].Color != color && board[file][right].Type == Rook || board[file][right].Type == Queen {
 					return false, nil
@@ -780,6 +805,10 @@ func CheckVirHorzControl(board [8][8]Piece, square Position, color Colors) (bool
 			right++
 		}
 		if left >= 0 {
+			if board[file][left].Type == King {
+				left--
+				continue
+			}
 			if board[file][left].Type != Empty {
 				if board[file][left].Color != color && board[file][left].Type == Rook || board[file][left].Type == Queen {
 					return false, nil
