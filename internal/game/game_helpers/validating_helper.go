@@ -698,33 +698,33 @@ func P3_CheckLowerLeftDiagnal(board [8][8]Piece, from Position, color Colors, ki
 }
 
 // validate king squire
-func CheckKnightControl(board [8][8]Piece, square Position) (bool, error) {
+func CheckKnightControl(board [8][8]Piece, square Position, color Colors) (bool, error) {
 	file := square.File
 	rank := square.Rank
 	switch {
-	case file+2 < 8 && rank+1 < 8 && board[file+2][rank+1].Type == Knight:
+	case file+2 < 8 && rank+1 < 8 && board[file+2][rank+1].Type == Knight && board[file+2][rank+1].Color != color:
 		return false, nil
-	case file+2 < 8 && rank-1 > 0 && board[file+2][rank-1].Type == Knight:
+	case file+2 < 8 && rank-1 > 0 && board[file+2][rank-1].Type == Knight && board[file+2][rank+1].Color != color:
 		return false, nil
-	case file+1 < 8 && rank-2 > 0 && board[file+1][rank-2].Type == Knight:
+	case file+1 < 8 && rank-2 > 0 && board[file+1][rank-2].Type == Knight && board[file+2][rank+1].Color != color:
 		return false, nil
-	case file-1 > 0 && rank-2 > 0 && board[file-1][rank-2].Type == Knight:
+	case file-1 > 0 && rank-2 > 0 && board[file-1][rank-2].Type == Knight && board[file+2][rank+1].Color != color:
 		return false, nil
-	case file-2 > 0 && rank-1 > 0 && board[file-2][rank-1].Type == Knight:
+	case file-2 > 0 && rank-1 > 0 && board[file-2][rank-1].Type == Knight && board[file+2][rank+1].Color != color:
 		return false, nil
-	case file-2 > 0 && rank+1 < 8 && board[file-2][rank+1].Type == Knight:
+	case file-2 > 0 && rank+1 < 8 && board[file-2][rank+1].Type == Knight && board[file+2][rank+1].Color != color:
 		return false, nil
-	case file-1 > 0 && rank+2 < 8 && board[file-1][rank+2].Type == Knight:
+	case file-1 > 0 && rank+2 < 8 && board[file-1][rank+2].Type == Knight && board[file+2][rank+1].Color != color:
 		return false, nil
-	case file+1 < 8 && rank+2 < 8 && board[file+1][rank+2].Type == Knight:
+	case file+1 < 8 && rank+2 < 8 && board[file+1][rank+2].Type == Knight && board[file+2][rank+1].Color != color:
 		return false, nil
 	}
 	return true, nil
 }
-func CheckVirHorzControl(board [8][8]Piece, square Position) (bool, error) {
+func CheckVirHorzControl(board [8][8]Piece, square Position, color Colors) (bool, error) {
 	file := square.File
 	rank := square.Rank
-	color := board[file][rank].Color
+
 	up := file + 1
 	down := file - 1
 	right := rank + 1
@@ -771,10 +771,9 @@ func CheckVirHorzControl(board [8][8]Piece, square Position) (bool, error) {
 		}
 	}
 }
-func CheckDiagnalControl(board [8][8]Piece, square Position) (bool, error) {
+func CheckDiagnalControl(board [8][8]Piece, square Position, color Colors) (bool, error) {
 	file := square.File
 	rank := square.Rank
-	color := board[file][rank].Color
 	up := file + 1
 	down := file - 1
 	right := rank + 1
