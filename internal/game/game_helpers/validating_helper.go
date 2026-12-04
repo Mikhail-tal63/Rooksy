@@ -690,13 +690,32 @@ func P3_CheckLowerLeftDiagnal(board [8][8]Piece, from Position, color Colors, ki
 // validate king squire
 func ValidateKingSquare(move Move, fen Fen) (bool, error) {
 	color := fen.Board[move.From.File][move.From.Rank].Color
+	enamycolor := color
+	if color == White {
+		enamycolor++
+	} else {
+		enamycolor--
+	}
+	king, err := GetKingPosition(&fen, enamycolor)
+	if err != nil {
+		return false, nil
+	}
+	kingControl, err := CheckEnamyKingControl(*king, move.To)
+	if err != nil {
+		return false, nil
+	}
+	if !kingControl {
+		return false, nil
+	}
 	knightcontrol, err := CheckKnightControl(fen.Board, move.To, color)
+
 	if err != nil {
 		return false, err
 	}
 	if !knightcontrol {
 		return false, nil
 	}
+
 	vhControl, err := CheckVirHorzControl(fen.Board, move.To, color)
 	if err != nil {
 		return false, err
@@ -704,6 +723,7 @@ func ValidateKingSquare(move Move, fen Fen) (bool, error) {
 	if !vhControl {
 		return false, nil
 	}
+
 	diagnalControl, err := CheckDiagnalControl(fen.Board, move.To, color)
 	if err != nil {
 		return false, err
@@ -711,6 +731,7 @@ func ValidateKingSquare(move Move, fen Fen) (bool, error) {
 	if !diagnalControl {
 		return false, nil
 	}
+
 	pawnControl, err := CheckPawnControl(fen.Board, move.To, color)
 	if err != nil {
 		return false, err
@@ -718,6 +739,7 @@ func ValidateKingSquare(move Move, fen Fen) (bool, error) {
 	if !pawnControl {
 		return false, nil
 	}
+
 	return true, nil
 }
 func CheckKnightControl(board [8][8]Piece, square Position, color Colors) (bool, error) {
@@ -905,6 +927,12 @@ func CheckPawnControl(board [8][8]Piece, square Position, color Colors) (bool, e
 		if file-1 > 0 && rank-1 > 0 && board[file-1][rank-1].Color != color && board[file-1][rank-1].Type == Pawn {
 			return false, nil
 		}
+	}
+	return true, nil
+}
+func CheckEnamyKingControl(enamyking, square Position) (bool, error) {
+	if math.Abs(float64(enamyking.File)-float64(square.File)) <= 1 || math.Abs(float64(enamyking.Rank)-float64(square.Rank)) <= 1 {
+		return false, nil
 	}
 	return true, nil
 }
