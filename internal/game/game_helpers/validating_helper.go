@@ -943,7 +943,7 @@ func CheckIfPieceIsSupported(board [8][8]Piece, square Position, color Colors) (
 }
 
 // true it protected false if not
-func S2_SupportedByRook(board [8][8]Piece, square Position, color Colors) (bool, error) {
+func S2_SupportedByVerticallyHorizantlly(board [8][8]Piece, square Position, color Colors) (bool, error) {
 
 	file := square.File
 	rank := square.Rank
@@ -996,4 +996,67 @@ func S2_SupportedByRook(board [8][8]Piece, square Position, color Colors) (bool,
 			left--
 		}
 	}
+}
+func S2_SupportedByDiagnally(board [8][8]Piece, square Position, color Colors) (bool, error) {
+	file := square.File
+	rank := square.Rank
+	up := file + 1
+	down := file - 1
+	right := rank + 1
+	left := rank - 1
+	for up < 8 && right < 8 {
+		if board[up][right].Type != Empty {
+
+			if board[up][right].Color == color && board[up][right].Type == Bishop || board[up][right].Type == Queen {
+				return false, nil
+			}
+			break
+		}
+		up++
+		right++
+	}
+
+	up = file + 1
+	left = rank - 1
+	for up < 8 && left > 0 {
+		if board[up][left].Type != Empty {
+
+			if board[up][left].Color == color && board[up][left].Type == Bishop || board[up][left].Type == Queen {
+				return false, nil
+			}
+			break
+		}
+		up++
+		left--
+	}
+
+	down = file - 1
+	right = rank + 1
+	for down > 0 && right < 8 {
+		if board[down][right].Type != Empty {
+
+			if board[down][right].Color == color && board[down][right].Type == Bishop || board[down][right].Type == Queen {
+				return false, nil
+			}
+			break
+		}
+		down--
+		right++
+	}
+
+	down = file - 1
+	left = rank - 1
+	for down > 0 && left > 0 {
+		if board[down][left].Type != Empty {
+
+			if board[down][left].Color == color && board[down][left].Type == Bishop || board[down][left].Type == Queen {
+				return false, nil
+			}
+			break
+		}
+		down--
+		left--
+	}
+
+	return false, nil
 }
