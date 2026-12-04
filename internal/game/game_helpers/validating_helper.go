@@ -936,3 +936,64 @@ func CheckEnamyKingControl(enamyking, square Position) (bool, error) {
 	}
 	return true, nil
 }
+
+func CheckIfPieceIsSupported(board [8][8]Piece, square Position, color Colors) (bool, error) {
+
+	return true, nil
+}
+
+// true it protected false if not
+func S2_SupportedByRook(board [8][8]Piece, square Position, color Colors) (bool, error) {
+
+	file := square.File
+	rank := square.Rank
+
+	up := file + 1
+	down := file - 1
+	right := rank + 1
+	left := rank - 1
+	for {
+		if up > 7 && down <= 0 && right > 7 && left <= 0 {
+			return false, nil
+		}
+		if up < 8 {
+			if board[up][rank].Type != Empty {
+				if board[up][rank].Color == color && board[up][rank].Type == Rook || board[up][rank].Type == Queen {
+					return true, nil
+				}
+				up = 8
+			}
+			up++
+		}
+		if down >= 0 {
+			if board[down][rank].Type != Empty {
+
+				if board[down][rank].Color == color && board[down][rank].Type == Rook || board[down][rank].Type == Queen {
+					return true, nil
+				}
+				down = -1
+			}
+			down--
+		}
+		if right < 8 {
+
+			if board[file][right].Type != Empty {
+				if board[file][right].Color == color && board[file][right].Type == Rook || board[file][right].Type == Queen {
+					return true, nil
+				}
+				right = 8
+			}
+			right++
+		}
+		if left >= 0 {
+
+			if board[file][left].Type == Empty {
+				if board[file][left].Color != color && board[file][left].Type == Rook || board[file][left].Type == Queen {
+					return true, nil
+				}
+				left = -1
+			}
+			left--
+		}
+	}
+}
