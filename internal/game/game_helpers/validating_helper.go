@@ -268,7 +268,7 @@ func ValidateLegalPawnMoves(move Move, fen Fen) (bool, error) {
 	}
 
 }
-func ValidateLegalKingMoves(move Move, board [8][8]Piece) (bool, error) {
+func ValidateLegalKingMoves(move Move, board [8][8]Piece, king Position) (bool, error) {
 	from := move.From
 	to := move.To
 	if to.File > 7 || to.Rank < 0 {
@@ -284,6 +284,15 @@ func ValidateLegalKingMoves(move Move, board [8][8]Piece) (bool, error) {
 	t := math.Abs(float64(from.Rank) - float64(to.Rank))
 	if f > 1 || t > 1 || (t == 0 && f == 0) {
 		return false, nil
+	}
+	if board[to.File][to.Rank].Type != Empty {
+		isItProtected, err := CheckIfPieceIsSupported(board, to, king, board[king.File][king.Rank].Color)
+		if err != nil {
+			return false, nil
+		}
+		if isItProtected {
+			return false, nil
+		}
 	}
 	return true, nil
 }
@@ -688,25 +697,17 @@ func P3_CheckLowerLeftDiagnal(board [8][8]Piece, from Position, color Colors, ki
 }
 
 // validate king squire
-func ValidateKingSquare(move Move, fen Fen) (bool, error) {
+func ValidateKingSquare(move Move, fen Fen, king Position, enamycolor Colors) (bool, error) {
 	color := fen.Board[move.From.File][move.From.Rank].Color
-	enamycolor := color
-	if color == White {
-		enamycolor++
-	} else {
-		enamycolor--
-	}
-	king, err := GetKingPosition(&fen, enamycolor)
-	if err != nil {
-		return false, nil
-	}
-	kingControl, err := CheckEnamyKingControl(*king, move.To)
+
+	kingControl, err := CheckEnamyKingControl(king, move.To)
 	if err != nil {
 		return false, nil
 	}
 	if !kingControl {
 		return false, nil
 	}
+	//here i check if color is not as same as the plyers
 	knightcontrol, err := CheckKnightControl(fen.Board, move.To, color)
 
 	if err != nil {
@@ -937,9 +938,43 @@ func CheckEnamyKingControl(enamyking, square Position) (bool, error) {
 	return true, nil
 }
 
-func CheckIfPieceIsSupported(board [8][8]Piece, square Position, color Colors) (bool, error) {
-
-	return true, nil
+func CheckIfPieceIsSupported(board [8][8]Piece, square, king Position, color Colors) (bool, error) {
+	vh, err := S2_SupportedVerticallyHorizantlly(board, square, color)
+	if err != nil {
+		return false, nil
+	}
+	if vh {
+		return true, nil
+	}
+	diagnal, err := S2_SupportedDiagnally(board, square, color)
+	if err != nil {
+		return false, nil
+	}
+	if diagnal {
+		return true, nil
+	}
+	knight, err := S2_SupportedByKnight(board, square, color)
+	if err != nil {
+		return false, nil
+	}
+	if knight {
+		return true, nil
+	}
+	pawn, err := S2_SupportedByPawn(board, square, color)
+	if err != nil {
+		return false, nil
+	}
+	if pawn {
+		return true, nil
+	}
+	kingProtact, err := S2_SupportedByKing(square, king)
+	if err != nil {
+		return false, nil
+	}
+	if kingProtact {
+		return true, nil
+	}
+	return false, nil
 }
 
 // true it protected false if not

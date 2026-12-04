@@ -123,18 +123,31 @@ func ValidatePawnMove(fen, secondFEN *Fen) (bool, error) {
 	return true, nil
 }
 func ValidateKingMove(fen, secondFEN *Fen) (bool, error) {
+
 	move, err := h.LocateMove(fen, secondFEN)
 	if err != nil {
 		return false, err
 	}
-	legal, err := h.ValidateLegalKingMoves(*move, fen.Board)
+	color := fen.Board[move.From.File][move.From.Rank].Color
+	enamycolor := color
+	if color == White {
+		enamycolor++
+	} else {
+		enamycolor--
+	}
+	king, err := h.GetKingPosition(fen, enamycolor)
+	if err != nil {
+		return false, nil
+	}
+	legal, err := h.ValidateLegalKingMoves(*move, fen.Board, *king)
 	if err != nil {
 		return false, nil
 	}
 	if !legal {
 		return false, nil
 	}
-	valid, err := h.ValidateKingSquare(*move, *fen)
+
+	valid, err := h.ValidateKingSquare(*move, *fen, *king, color)
 	if err != nil {
 		return false, err
 	}
