@@ -139,7 +139,11 @@ func ValidateKingMove(fen, secondFEN *Fen) (bool, error) {
 	if err != nil {
 		return false, nil
 	}
-	legal, err := h.ValidateLegalKingMoves(*move, fen.Board, *king)
+	ownking, err := h.GetKingPosition(fen, fen.Board[move.From.File][move.From.Rank].Color)
+	if err != nil {
+		return false, nil
+	}
+	legal, err := h.ValidateLegalKingMoves(*move, fen.Board, *king, *ownking)
 	if err != nil {
 		return false, nil
 	}

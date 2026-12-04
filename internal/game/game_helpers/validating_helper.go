@@ -268,7 +268,7 @@ func ValidateLegalPawnMoves(move Move, fen Fen) (bool, error) {
 	}
 
 }
-func ValidateLegalKingMoves(move Move, board [8][8]Piece, king Position) (bool, error) {
+func ValidateLegalKingMoves(move Move, board [8][8]Piece, king, ownking Position) (bool, error) {
 	from := move.From
 	to := move.To
 	if to.File > 7 || to.Rank < 0 {
@@ -285,8 +285,9 @@ func ValidateLegalKingMoves(move Move, board [8][8]Piece, king Position) (bool, 
 	if f > 1 || t > 1 || (t == 0 && f == 0) {
 		return false, nil
 	}
+
 	if board[to.File][to.Rank].Type != Empty {
-		isItProtected, err := CheckIfPieceIsSupported(board, to, king, board[king.File][king.Rank].Color)
+		isItProtected, err := CheckIfPieceIsSupported(board, to, king, ownking, board[ownking.File][ownking.Rank].Color)
 		if err != nil {
 			return false, nil
 		}
@@ -749,19 +750,19 @@ func CheckKnightControl(board [8][8]Piece, square Position, color Colors) (bool,
 	switch {
 	case file+2 < 8 && rank+1 < 8 && board[file+2][rank+1].Type == Knight && board[file+2][rank+1].Color != color:
 		return false, nil
-	case file+2 < 8 && rank-1 > 0 && board[file+2][rank-1].Type == Knight && board[file+2][rank+1].Color != color:
+	case file+2 < 8 && rank-1 > 0 && board[file+2][rank-1].Type == Knight && board[file+2][rank-1].Color != color:
 		return false, nil
-	case file+1 < 8 && rank-2 > 0 && board[file+1][rank-2].Type == Knight && board[file+2][rank+1].Color != color:
+	case file+1 < 8 && rank-2 > 0 && board[file+1][rank-2].Type == Knight && board[file+1][rank-2].Color != color:
 		return false, nil
-	case file-1 > 0 && rank-2 > 0 && board[file-1][rank-2].Type == Knight && board[file+2][rank+1].Color != color:
+	case file-1 > 0 && rank-2 > 0 && board[file-1][rank-2].Type == Knight && board[file-1][rank-2].Color != color:
 		return false, nil
-	case file-2 > 0 && rank-1 > 0 && board[file-2][rank-1].Type == Knight && board[file+2][rank+1].Color != color:
+	case file-2 > 0 && rank-1 > 0 && board[file-2][rank-1].Type == Knight && board[file-2][rank-1].Color != color:
 		return false, nil
-	case file-2 > 0 && rank+1 < 8 && board[file-2][rank+1].Type == Knight && board[file+2][rank+1].Color != color:
+	case file-2 > 0 && rank+1 < 8 && board[file-2][rank+1].Type == Knight && board[file-2][rank+1].Color != color:
 		return false, nil
-	case file-1 > 0 && rank+2 < 8 && board[file-1][rank+2].Type == Knight && board[file+2][rank+1].Color != color:
+	case file-1 > 0 && rank+2 < 8 && board[file-1][rank+2].Type == Knight && board[file-1][rank+2].Color != color:
 		return false, nil
-	case file+1 < 8 && rank+2 < 8 && board[file+1][rank+2].Type == Knight && board[file+2][rank+1].Color != color:
+	case file+1 < 8 && rank+2 < 8 && board[file+1][rank+2].Type == Knight && board[file+1][rank+2].Color != color:
 		return false, nil
 	}
 	return true, nil
@@ -931,6 +932,8 @@ func CheckPawnControl(board [8][8]Piece, square Position, color Colors) (bool, e
 	}
 	return true, nil
 }
+
+// test this more i may have to fix it
 func CheckEnamyKingControl(enamyking, square Position) (bool, error) {
 	if math.Abs(float64(enamyking.File)-float64(square.File)) <= 1 || math.Abs(float64(enamyking.Rank)-float64(square.Rank)) <= 1 {
 		return false, nil
@@ -938,7 +941,7 @@ func CheckEnamyKingControl(enamyking, square Position) (bool, error) {
 	return true, nil
 }
 
-func CheckIfPieceIsSupported(board [8][8]Piece, square, king Position, color Colors) (bool, error) {
+func CheckIfPieceIsSupported(board [8][8]Piece, square, king, ownKing Position, color Colors) (bool, error) {
 	vh, err := S2_SupportedVerticallyHorizantlly(board, square, color)
 	if err != nil {
 		return false, nil
@@ -967,13 +970,17 @@ func CheckIfPieceIsSupported(board [8][8]Piece, square, king Position, color Col
 	if pawn {
 		return true, nil
 	}
-	kingProtact, err := S2_SupportedByKing(square, king)
+
+	kingProtact, err := S2_SupportedByKing(square, ownKing)
 	if err != nil {
 		return false, nil
 	}
+
 	if kingProtact {
+
 		return true, nil
 	}
+
 	return false, nil
 }
 
@@ -1022,8 +1029,9 @@ func S2_SupportedVerticallyHorizantlly(board [8][8]Piece, square Position, color
 		}
 		if left >= 0 {
 
-			if board[file][left].Type == Empty {
-				if board[file][left].Color != color && board[file][left].Type == Rook || board[file][left].Type == Queen {
+			if board[file][left].Type != Empty {
+
+				if board[file][left].Color == color && board[file][left].Type == Rook || board[file][left].Type == Queen {
 					return true, nil
 				}
 				left = -1
@@ -1098,22 +1106,23 @@ func S2_SupportedDiagnally(board [8][8]Piece, square Position, color Colors) (bo
 func S2_SupportedByKnight(board [8][8]Piece, square Position, color Colors) (bool, error) {
 	file := square.File
 	rank := square.Rank
+
 	switch {
 	case file+2 < 8 && rank+1 < 8 && board[file+2][rank+1].Type == Knight && board[file+2][rank+1].Color == color:
 		return true, nil
-	case file+2 < 8 && rank-1 > 0 && board[file+2][rank-1].Type == Knight && board[file+2][rank+1].Color == color:
+	case file+2 < 8 && rank-1 > 0 && board[file+2][rank-1].Type == Knight && board[file+2][rank-1].Color == color:
 		return true, nil
-	case file+1 < 8 && rank-2 > 0 && board[file+1][rank-2].Type == Knight && board[file+2][rank+1].Color == color:
+	case file+1 < 8 && rank-2 > 0 && board[file+1][rank-2].Type == Knight && board[file+1][rank-2].Color == color:
 		return true, nil
-	case file-1 > 0 && rank-2 > 0 && board[file-1][rank-2].Type == Knight && board[file+2][rank+1].Color == color:
+	case file-1 > 0 && rank-2 > 0 && board[file-1][rank-2].Type == Knight && board[file-1][rank-2].Color == color:
 		return true, nil
-	case file-2 > 0 && rank-1 > 0 && board[file-2][rank-1].Type == Knight && board[file+2][rank+1].Color == color:
+	case file-2 > 0 && rank-1 > 0 && board[file-2][rank-1].Type == Knight && board[file-2][rank-1].Color == color:
 		return true, nil
-	case file-2 > 0 && rank+1 < 8 && board[file-2][rank+1].Type == Knight && board[file+2][rank+1].Color == color:
+	case file-2 > 0 && rank+1 < 8 && board[file-2][rank+1].Type == Knight && board[file-2][rank+1].Color == color:
 		return true, nil
-	case file-1 > 0 && rank+2 < 8 && board[file-1][rank+2].Type == Knight && board[file+2][rank+1].Color == color:
+	case file-1 > 0 && rank+2 < 8 && board[file-1][rank+2].Type == Knight && board[file-1][rank+2].Color == color:
 		return true, nil
-	case file+1 < 8 && rank+2 < 8 && board[file+1][rank+2].Type == Knight && board[file+2][rank+1].Color == color:
+	case file+1 < 8 && rank+2 < 8 && board[file+1][rank+2].Type == Knight && board[file+1][rank+2].Color == color:
 		return true, nil
 	}
 	return false, nil
@@ -1121,7 +1130,7 @@ func S2_SupportedByKnight(board [8][8]Piece, square Position, color Colors) (boo
 func S2_SupportedByPawn(board [8][8]Piece, square Position, color Colors) (bool, error) {
 	file := square.File
 	rank := square.Rank
-	if color == White {
+	if color == Black {
 		if file+1 < 8 && rank+1 < 8 && board[file+1][rank+1].Color == color && board[file+1][rank+1].Type == Pawn {
 			return true, nil
 		}
@@ -1138,9 +1147,12 @@ func S2_SupportedByPawn(board [8][8]Piece, square Position, color Colors) (bool,
 	}
 	return false, nil
 }
-func S2_SupportedByKing(square, enamyking Position) (bool, error) {
-	if math.Abs(float64(enamyking.File)-float64(square.File)) <= 1 || math.Abs(float64(enamyking.Rank)-float64(square.Rank)) <= 1 {
-		return false, nil
+func S2_SupportedByKing(square, king Position) (bool, error) {
+
+	if math.Abs(float64(king.File)-float64(square.File)) <= 1 && math.Abs(float64(king.Rank)-float64(square.Rank)) <= 1 {
+
+		return true, nil
+
 	}
-	return true, nil
+	return false, nil
 }
