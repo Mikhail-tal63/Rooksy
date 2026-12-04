@@ -1239,3 +1239,40 @@ func TestValidateKingMove(t *testing.T) {
 		}
 	}
 }
+
+/*
+func TestValidateKingMove2(t *testing.T) {
+	tests := []struct {
+		name     string
+		from     string
+		to       string
+		expected bool
+	}{{
+		name:     "King captures undefended checking rook",
+		from:     "7k/8/8/8/3Kr3/8/8/8 w - - 0 1",
+		to:       "7k/8/8/8/4K3/8/8/8 w - - 0 1",
+		expected: true,
+	}}
+	for _, test := range tests {
+		parseFrom, err := ParseFEN(test.from)
+		if err != nil {
+			panic(err)
+		}
+		parseTo, err := ParseFEN(test.to)
+		if err != nil {
+			panic(err)
+		}
+
+		valid, err := game.ValidateKingMove(parseFrom, parseTo)
+		if err != nil {
+			panic(err)
+		}
+		if valid != test.expected {
+			t.Errorf(
+				"%s: expected %v, got %v",
+				test.name, test.expected, valid,
+			)
+		}
+	}
+}
+*/

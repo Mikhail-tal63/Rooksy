@@ -971,13 +971,12 @@ func CheckIfPieceIsSupported(board [8][8]Piece, square, king, ownKing Position, 
 		return true, nil
 	}
 
-	kingProtact, err := S2_SupportedByKing(square, ownKing)
+	kingProtact, err := S2_SupportedByKing(square, king)
 	if err != nil {
 		return false, nil
 	}
 
 	if kingProtact {
-
 		return true, nil
 	}
 
@@ -1148,7 +1147,7 @@ func S2_SupportedByPawn(board [8][8]Piece, square Position, color Colors) (bool,
 	return false, nil
 }
 func S2_SupportedByKing(square, king Position) (bool, error) {
-
+	fmt.Print(king)
 	if math.Abs(float64(king.File)-float64(square.File)) <= 1 && math.Abs(float64(king.Rank)-float64(square.Rank)) <= 1 {
 
 		return true, nil
