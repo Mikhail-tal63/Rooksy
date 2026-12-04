@@ -3,6 +3,7 @@ package gametests
 import (
 	"testing"
 
+	gameDTO "github.com/Mikhail-Tal63/Rooksy/internal/game/game_DTO"
 	. "github.com/Mikhail-Tal63/Rooksy/internal/game/game_helpers"
 )
 
@@ -282,6 +283,383 @@ func TestDiagnlePin(t *testing.T) {
 			panic(err)
 		}
 		pin, err := CheckPinedDiagnly(parseFrom, *move)
+		if err != nil {
+			panic(err)
+		}
+		if pin != test.expected {
+			t.Errorf(
+				"%s: expected %v, got %v",
+				test.name, test.expected, pin,
+			)
+		}
+	}
+}
+func TestProtectedPiece(t *testing.T) {
+	tests := []struct {
+		name     string
+		fen      string
+		square   string
+		expected bool
+	}{{
+		name:     "Protected by rook vertically",
+		fen:      "7k/8/8/8/3P4/8/8/K2R4 w - - 0 1",
+		square:   "d4",
+		expected: true,
+	},
+		{
+			name:     "Protected by rook horizontally",
+			fen:      "7k/8/8/8/R2P4/8/8/K7 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Protected by bishop",
+			fen:      "7k/8/8/8/3P4/8/1B6/K7 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Protected by queen vertically",
+			fen:      "7k/8/8/8/3P4/8/8/K2Q4 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Protected by queen horizontally",
+			fen:      "7k/8/8/8/Q2P4/8/8/K7 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Protected by queen diagonally",
+			fen:      "7k/8/8/8/3P4/8/1Q6/K7 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Protected by knight",
+			fen:      "7k/8/8/8/3P4/8/2N5/K7 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Protected by white pawn from left",
+			fen:      "7k/8/8/8/3P4/2P5/8/K7 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Protected by white pawn from right",
+			fen:      "7k/8/8/8/3P4/4P3/8/K7 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Protected by king",
+			fen:      "7k/8/8/8/3P4/3K4/8/8 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		}, {
+			name:     "Protected by rook from north",
+			fen:      "7k/3R4/8/8/3P4/8/8/K7 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Protected by rook from east",
+			fen:      "7k/8/8/8/3P2R1/8/8/K7 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Protected by bishop NE",
+			fen:      "7k/8/5B2/8/3P4/8/8/K7 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Protected by bishop NW",
+			fen:      "7k/8/1B6/8/3P4/8/8/K7 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Protected by bishop SE",
+			fen:      "7k/8/8/8/3P4/8/5B2/K7 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		}, {
+			name:     "No defender",
+			fen:      "7k/8/8/8/3P4/8/8/K7 w - - 0 1",
+			square:   "d4",
+			expected: false,
+		},
+		{
+			name:     "Enemy rook is not a defender",
+			fen:      "3r3k/8/8/8/3P4/8/8/K7 w - - 0 1",
+			square:   "d4",
+			expected: false,
+		},
+		{
+			name:     "Rook wrong direction",
+			fen:      "7k/8/8/8/3P4/2R5/8/K7 w - - 0 1",
+			square:   "d4",
+			expected: false,
+		},
+		{
+			name:     "Bishop wrong direction",
+			fen:      "7k/8/8/8/3P4/8/3B4/K7 w - - 0 1",
+			square:   "d4",
+			expected: false,
+		},
+		{
+			name:     "Knight wrong offset",
+			fen:      "7k/8/8/8/3P4/8/3N4/K7 w - - 0 1",
+			square:   "d4",
+			expected: false,
+		},
+		{
+			name:     "Pawn directly behind target",
+			fen:      "7k/8/8/8/3P4/3P4/8/K7 w - - 0 1",
+			square:   "d4",
+			expected: false,
+		},
+		{
+			name:     "Pawn directly ahead of target",
+			fen:      "7k/8/8/3P4/3P4/8/8/K7 w - - 0 1",
+			square:   "d4",
+			expected: false,
+		},
+		{
+			name:     "White pawn wrong direction",
+			fen:      "7k/8/8/2P5/3P4/8/8/K7 w - - 0 1",
+			square:   "d4",
+			expected: false,
+		},
+		{
+			name:     "King outside protection range",
+			fen:      "7k/8/8/8/3P4/8/3K4/8 w - - 0 1",
+			square:   "d4",
+			expected: false,
+		}, {
+			name:     "Rook blocked by friendly pawn",
+			fen:      "7k/8/8/8/3P4/8/3P4/K2R4 w - - 0 1",
+			square:   "d4",
+			expected: false,
+		},
+		{
+			name:     "Rook blocked by enemy pawn",
+			fen:      "7k/8/8/8/3P4/8/3p4/K2R4 w - - 0 1",
+			square:   "d4",
+			expected: false,
+		},
+		{
+			name:     "Bishop blocked by friendly rook",
+			fen:      "7k/8/8/8/3P4/2R5/1B6/K7 w - - 0 1",
+			square:   "d4",
+			expected: false,
+		},
+		{
+			name:     "Bishop blocked by enemy pawn",
+			fen:      "7k/8/8/8/3P4/2p5/1B6/K7 w - - 0 1",
+			square:   "d4",
+			expected: false,
+		},
+		{
+			name:     "Queen blocked by enemy knight",
+			fen:      "7k/3Q4/3n4/8/3P4/8/8/K7 w - - 0 1",
+			square:   "d4",
+			expected: false,
+		},
+		{
+			name:     "Bishop blocked but blocking pawn protects",
+			fen:      "7k/8/8/8/3P4/2P5/1B6/K7 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Knight protects despite surrounding pieces",
+			fen:      "7k/8/8/8/3P4/2pp4/2N5/K7 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		}, {
+			name:     "Protected by rook knight and pawn",
+			fen:      "7k/8/8/8/3P4/4P3/2N5/K2R4 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Rook blocked but knight protects",
+			fen:      "7k/8/8/8/3P4/8/2Np4/K2R4 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Piece attacked and protected simultaneously",
+			fen:      "3r3k/8/8/8/3P4/4K3/8/8 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		}, {
+			name:     "Protected by black pawn from left",
+			fen:      "7k/8/8/2p5/3p4/8/8/K7 b - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Protected by black pawn from right",
+			fen:      "7k/8/8/4p3/3p4/8/8/K7 b - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Black pawn wrong direction",
+			fen:      "7k/8/8/8/3p4/2p5/8/K7 b - - 0 1",
+			square:   "d4",
+			expected: false,
+		},
+		{
+			name:     "Protected by black rook",
+			fen:      "3r3k/8/8/8/3p4/8/8/K7 b - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Protected by black bishop",
+			fen:      "7k/8/5b2/8/3p4/8/8/K7 b - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Protected by black knight",
+			fen:      "7k/8/8/5n2/3p4/8/8/K7 b - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Protected by black queen",
+			fen:      "7k/8/8/8/q2p4/8/8/K7 b - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Protected by black king",
+			fen:      "8/8/8/4k3/3p4/8/8/K7 b - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "White attacker is not black defender",
+			fen:      "8/3R3k/8/8/3p4/8/8/K7 b - - 0 1",
+			square:   "d4",
+			expected: false,
+		}, {
+			name:     "Protection independent of side to move",
+			fen:      "7k/8/8/8/3P4/8/2N5/K7 b - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "Rook cannot protect itself",
+			fen:      "7k/8/8/8/3R4/8/8/K7 w - - 0 1",
+			square:   "d4",
+			expected: false,
+		},
+		{
+			name:     "Queen cannot protect itself",
+			fen:      "7k/8/8/8/3Q4/8/8/K7 w - - 0 1",
+			square:   "d4",
+			expected: false,
+		},
+		{
+			name:     "Protected knight on corner",
+			fen:      "N6k/8/8/8/8/8/8/R6K w - - 0 1",
+			square:   "a8",
+			expected: true,
+		},
+		{
+			name:     "Protected bishop by another bishop",
+			fen:      "7k/8/8/8/3B4/8/1B6/K7 w - - 0 1",
+			square:   "d4",
+			expected: true,
+		},
+		{
+			name:     "No protection through board wrap",
+			fen:      "7k/8/8/P7/7R/8/8/K7 w - - 0 1",
+			square:   "a5",
+			expected: false,
+		}}
+	for _, test := range tests {
+
+		parseFrom, err := ParseFEN(test.fen)
+		if err != nil {
+			panic(err)
+		}
+		to, err := ParseEnPassant(test.square)
+		color := parseFrom.Board[to.File][to.Rank].Color
+		enamycolor := color
+		if color == gameDTO.White {
+			enamycolor++
+		} else {
+			enamycolor--
+		}
+		//fmt.Print(to)
+		king, err := GetKingPosition(parseFrom, enamycolor)
+		if err != nil {
+			panic(err)
+		}
+		ownking, err := GetKingPosition(parseFrom, color)
+		if err != nil {
+			panic(err)
+		}
+		pin, err := CheckIfPieceIsSupported(parseFrom.Board, *to, *king, *ownking, color)
+		if err != nil {
+			panic(err)
+		}
+		if pin != test.expected {
+			t.Errorf(
+				"%s: expected %v, got %v",
+				test.name, test.expected, pin,
+			)
+		}
+	}
+}
+func TestProtectedPiece2(t *testing.T) {
+	tests := []struct {
+		name     string
+		fen      string
+		square   string
+		expected bool
+	}{{
+		name:     "Protected by black knight",
+		fen:      "7k/8/8/5n2/3p4/8/8/K7 b - - 0 1",
+		square:   "d4",
+		expected: true,
+	},
+	}
+	for _, test := range tests {
+
+		parseFrom, err := ParseFEN(test.fen)
+		if err != nil {
+			panic(err)
+		}
+		to, err := ParseEnPassant(test.square)
+		color := parseFrom.Board[to.File][to.Rank].Color
+		enamycolor := color
+		if color == gameDTO.White {
+			enamycolor++
+		} else {
+			enamycolor--
+		}
+		//fmt.Print(to)
+		king, err := GetKingPosition(parseFrom, enamycolor)
+		if err != nil {
+			panic(err)
+		}
+		ownking, err := GetKingPosition(parseFrom, color)
+		if err != nil {
+			panic(err)
+		}
+		pin, err := CheckIfPieceIsSupported(parseFrom.Board, *to, *king, *ownking, color)
 		if err != nil {
 			panic(err)
 		}
