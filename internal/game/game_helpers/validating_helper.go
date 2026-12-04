@@ -1008,7 +1008,7 @@ func S2_SupportedByDiagnally(board [8][8]Piece, square Position, color Colors) (
 		if board[up][right].Type != Empty {
 
 			if board[up][right].Color == color && board[up][right].Type == Bishop || board[up][right].Type == Queen {
-				return false, nil
+				return true, nil
 			}
 			break
 		}
@@ -1022,7 +1022,7 @@ func S2_SupportedByDiagnally(board [8][8]Piece, square Position, color Colors) (
 		if board[up][left].Type != Empty {
 
 			if board[up][left].Color == color && board[up][left].Type == Bishop || board[up][left].Type == Queen {
-				return false, nil
+				return true, nil
 			}
 			break
 		}
@@ -1036,7 +1036,7 @@ func S2_SupportedByDiagnally(board [8][8]Piece, square Position, color Colors) (
 		if board[down][right].Type != Empty {
 
 			if board[down][right].Color == color && board[down][right].Type == Bishop || board[down][right].Type == Queen {
-				return false, nil
+				return true, nil
 			}
 			break
 		}
@@ -1050,7 +1050,7 @@ func S2_SupportedByDiagnally(board [8][8]Piece, square Position, color Colors) (
 		if board[down][left].Type != Empty {
 
 			if board[down][left].Color == color && board[down][left].Type == Bishop || board[down][left].Type == Queen {
-				return false, nil
+				return true, nil
 			}
 			break
 		}
@@ -1058,5 +1058,28 @@ func S2_SupportedByDiagnally(board [8][8]Piece, square Position, color Colors) (
 		left--
 	}
 
+	return false, nil
+}
+func S2_SupportedByKnight(board [8][8]Piece, square Position, color Colors) (bool, error) {
+	file := square.File
+	rank := square.Rank
+	switch {
+	case file+2 < 8 && rank+1 < 8 && board[file+2][rank+1].Type == Knight && board[file+2][rank+1].Color == color:
+		return true, nil
+	case file+2 < 8 && rank-1 > 0 && board[file+2][rank-1].Type == Knight && board[file+2][rank+1].Color == color:
+		return true, nil
+	case file+1 < 8 && rank-2 > 0 && board[file+1][rank-2].Type == Knight && board[file+2][rank+1].Color == color:
+		return true, nil
+	case file-1 > 0 && rank-2 > 0 && board[file-1][rank-2].Type == Knight && board[file+2][rank+1].Color == color:
+		return true, nil
+	case file-2 > 0 && rank-1 > 0 && board[file-2][rank-1].Type == Knight && board[file+2][rank+1].Color == color:
+		return true, nil
+	case file-2 > 0 && rank+1 < 8 && board[file-2][rank+1].Type == Knight && board[file+2][rank+1].Color == color:
+		return true, nil
+	case file-1 > 0 && rank+2 < 8 && board[file-1][rank+2].Type == Knight && board[file+2][rank+1].Color == color:
+		return true, nil
+	case file+1 < 8 && rank+2 < 8 && board[file+1][rank+2].Type == Knight && board[file+2][rank+1].Color == color:
+		return true, nil
+	}
 	return false, nil
 }
