@@ -1103,3 +1103,9 @@ func S2_SupportedByPawn(board [8][8]Piece, square Position, color Colors) (bool,
 	}
 	return false, nil
 }
+func S2_SupportedByKing(square, enamyking Position) (bool, error) {
+	if math.Abs(float64(enamyking.File)-float64(square.File)) <= 1 || math.Abs(float64(enamyking.Rank)-float64(square.Rank)) <= 1 {
+		return false, nil
+	}
+	return true, nil
+}
