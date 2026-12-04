@@ -943,7 +943,7 @@ func CheckIfPieceIsSupported(board [8][8]Piece, square Position, color Colors) (
 }
 
 // true it protected false if not
-func S2_SupportedByVerticallyHorizantlly(board [8][8]Piece, square Position, color Colors) (bool, error) {
+func S2_SupportedVerticallyHorizantlly(board [8][8]Piece, square Position, color Colors) (bool, error) {
 
 	file := square.File
 	rank := square.Rank
@@ -997,7 +997,7 @@ func S2_SupportedByVerticallyHorizantlly(board [8][8]Piece, square Position, col
 		}
 	}
 }
-func S2_SupportedByDiagnally(board [8][8]Piece, square Position, color Colors) (bool, error) {
+func S2_SupportedDiagnally(board [8][8]Piece, square Position, color Colors) (bool, error) {
 	file := square.File
 	rank := square.Rank
 	up := file + 1
@@ -1080,6 +1080,26 @@ func S2_SupportedByKnight(board [8][8]Piece, square Position, color Colors) (boo
 		return true, nil
 	case file+1 < 8 && rank+2 < 8 && board[file+1][rank+2].Type == Knight && board[file+2][rank+1].Color == color:
 		return true, nil
+	}
+	return false, nil
+}
+func S2_SupportedByPawn(board [8][8]Piece, square Position, color Colors) (bool, error) {
+	file := square.File
+	rank := square.Rank
+	if color == White {
+		if file+1 < 8 && rank+1 < 8 && board[file+1][rank+1].Color == color && board[file+1][rank+1].Type == Pawn {
+			return true, nil
+		}
+		if file+1 < 8 && rank-1 > 0 && board[file+1][rank-1].Color == color && board[file+1][rank-1].Type == Pawn {
+			return true, nil
+		}
+	} else {
+		if file-1 > 0 && rank+1 < 8 && board[file-1][rank+1].Color == color && board[file-1][rank+1].Type == Pawn {
+			return true, nil
+		}
+		if file-1 > 0 && rank-1 > 0 && board[file-1][rank-1].Color == color && board[file-1][rank-1].Type == Pawn {
+			return true, nil
+		}
 	}
 	return false, nil
 }
