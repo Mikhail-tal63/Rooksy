@@ -1208,7 +1208,7 @@ func C2_ValidatCastilWhiteQueenSide(board [8][8]Piece, king Position) (bool, err
 	}
 	c1 := &Position{
 		File: 0,
-		Rank: 1,
+		Rank: 2,
 	}
 	isC1Supported, err := CheckIfPieceIsSupported(board, *c1, king, 1)
 	if err != nil {
@@ -1226,6 +1226,35 @@ func C2_ValidatCastilWhiteQueenSide(board [8][8]Piece, king Position) (bool, err
 		return false, nil
 	}
 	if isD1Supported {
+		return false, nil
+	}
+	return true, nil
+}
+
+func C2_ValidatCastilBlackQueenSide(board [8][8]Piece, king Position) (bool, error) {
+	if board[0][7].Type != Rook {
+		return false, nil
+	}
+	c8 := &Position{
+		File: 7,
+		Rank: 2,
+	}
+	isC8Supported, err := CheckIfPieceIsSupported(board, *c8, king, 1)
+	if err != nil {
+		return false, nil
+	}
+	if isC8Supported {
+		return false, nil
+	}
+	d8 := &Position{
+		File: 0,
+		Rank: 3,
+	}
+	isD8Supported, err := CheckIfPieceIsSupported(board, *d8, king, 1)
+	if err != nil {
+		return false, nil
+	}
+	if isD8Supported {
 		return false, nil
 	}
 	return true, nil
