@@ -1171,7 +1171,7 @@ func ValidateLegalCastiling(board [8][8]Piece, castil string) (bool, error) {
 	}
 }
 
-func CheckCastilWhiteKingSide(board [8][8]Piece, king, ownKing Position) (bool, error) {
+func CheckCastilWhiteKingSide(board [8][8]Piece, king Position) (bool, error) {
 	if board[0][7].Type != Rook {
 		return false, nil
 	}
@@ -1179,6 +1179,23 @@ func CheckCastilWhiteKingSide(board [8][8]Piece, king, ownKing Position) (bool, 
 		File: 0,
 		Rank: 6,
 	}
-	//isItSupported, err := CheckIfPieceIsSupported(board, g1)
-	return false, nil
+	isG1Supported, err := CheckIfPieceIsSupported(board, *g1, king, 1)
+	if err != nil {
+		return false, nil
+	}
+	if isG1Supported {
+		return false, nil
+	}
+	f1 := &Position{
+		File: 0,
+		Rank: 5,
+	}
+	isF1Supported, err := CheckIfPieceIsSupported(board, *f1, king, 1)
+	if err != nil {
+		return false, nil
+	}
+	if isF1Supported {
+		return false, nil
+	}
+	return true, nil
 }
