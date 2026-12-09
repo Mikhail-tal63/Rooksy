@@ -985,6 +985,8 @@ func CheckIfPieceIsSupported(board [8][8]Piece, square, king Position, color Col
 }
 
 // true it protected false if not
+/* S2 stands for support all S2 functions will be added to  CheckIfPieceIsSupported function
+ */
 func S2_SupportedVerticallyHorizantlly(board [8][8]Piece, square Position, color Colors) (bool, error) {
 	file := square.File
 	rank := square.Rank
@@ -1171,7 +1173,8 @@ func ValidateLegalCastiling(board [8][8]Piece, castil string) (bool, error) {
 	}
 }
 
-func CheckCastilWhiteKingSide(board [8][8]Piece, king Position) (bool, error) {
+/*C2 stantds for Castling all C2 functions will be added to ValidateLegalCastiling function*/
+func C2_ValidatCastilWhiteKingSide(board [8][8]Piece, king Position) (bool, error) {
 	if board[0][7].Type != Rook {
 		return false, nil
 	}
@@ -1195,6 +1198,34 @@ func CheckCastilWhiteKingSide(board [8][8]Piece, king Position) (bool, error) {
 		return false, nil
 	}
 	if isF1Supported {
+		return false, nil
+	}
+	return true, nil
+}
+func C2_ValidatCastilWhiteQueenSide(board [8][8]Piece, king Position) (bool, error) {
+	if board[0][7].Type != Rook {
+		return false, nil
+	}
+	c1 := &Position{
+		File: 0,
+		Rank: 1,
+	}
+	isC1Supported, err := CheckIfPieceIsSupported(board, *c1, king, 1)
+	if err != nil {
+		return false, nil
+	}
+	if isC1Supported {
+		return false, nil
+	}
+	d1 := &Position{
+		File: 0,
+		Rank: 3,
+	}
+	isD1Supported, err := CheckIfPieceIsSupported(board, *d1, king, 1)
+	if err != nil {
+		return false, nil
+	}
+	if isD1Supported {
 		return false, nil
 	}
 	return true, nil
