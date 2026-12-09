@@ -607,11 +607,8 @@ func TestProtectedPiece(t *testing.T) {
 		if err != nil {
 			panic(err)
 		}
-		ownking, err := GetKingPosition(parseFrom, color)
-		if err != nil {
-			panic(err)
-		}
-		pin, err := CheckIfPieceIsSupported(parseFrom.Board, *to, *ownking, *king, color)
+
+		pin, err := CheckIfPieceIsSupported(parseFrom.Board, *to, *king, color)
 		if err != nil {
 			panic(err)
 		}

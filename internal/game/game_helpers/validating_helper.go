@@ -287,7 +287,7 @@ func ValidateLegalKingMoves(move Move, board [8][8]Piece, king, ownking Position
 	}
 
 	if board[to.File][to.Rank].Type != Empty {
-		isItProtected, err := CheckIfPieceIsSupported(board, to, king, ownking, board[ownking.File][ownking.Rank].Color)
+		isItProtected, err := CheckIfPieceIsSupported(board, to, king, board[ownking.File][ownking.Rank].Color)
 		if err != nil {
 			return false, nil
 		}
@@ -941,7 +941,8 @@ func CheckEnamyKingControl(enamyking, square Position) (bool, error) {
 	return true, nil
 }
 
-func CheckIfPieceIsSupported(board [8][8]Piece, square, king, ownKing Position, color Colors) (bool, error) {
+// true it protected false if not
+func CheckIfPieceIsSupported(board [8][8]Piece, square, king Position, color Colors) (bool, error) {
 	vh, err := S2_SupportedVerticallyHorizantlly(board, square, color)
 	if err != nil {
 		return false, nil
@@ -985,7 +986,6 @@ func CheckIfPieceIsSupported(board [8][8]Piece, square, king, ownKing Position, 
 
 // true it protected false if not
 func S2_SupportedVerticallyHorizantlly(board [8][8]Piece, square Position, color Colors) (bool, error) {
-
 	file := square.File
 	rank := square.Rank
 
@@ -1153,5 +1153,32 @@ func S2_SupportedByKing(square, king Position) (bool, error) {
 		return true, nil
 
 	}
+	return false, nil
+}
+
+func ValidateLegalCastiling(board [8][8]Piece, castil string) (bool, error) {
+	switch castil {
+	case "K":
+		return false, nil
+	case "Q":
+		return false, nil
+	case "k":
+		return false, nil
+	case "q":
+		return false, nil
+	default:
+		return false, nil
+	}
+}
+
+func CheckCastilWhiteKingSide(board [8][8]Piece, king, ownKing Position) (bool, error) {
+	if board[0][7].Type != Rook {
+		return false, nil
+	}
+	g1 := &Position{
+		File: 0,
+		Rank: 6,
+	}
+	//isItSupported, err := CheckIfPieceIsSupported(board, g1)
 	return false, nil
 }
