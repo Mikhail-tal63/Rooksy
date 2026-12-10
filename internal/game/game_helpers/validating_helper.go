@@ -1165,15 +1165,15 @@ func S2_SupportedByKing(square, king Position) (bool, error) {
 	return false, nil
 }
 
-func ValidateLegalCastiling(board [8][8]Piece, king Position, castil string) (bool, error) {
-	switch castil {
-	case "K":
+func ValidateLegalCastiling(board [8][8]Piece, king Position, castil string, castilRight CastlingRights) (bool, error) {
+	switch {
+	case castil == "K" && castilRight.WhiteKingSide:
 		return C2_ValidatCastilWhiteKingSide(board, king)
-	case "Q":
+	case castil == "Q" && castilRight.WhiteQueenSide:
 		return C2_ValidatCastilWhiteQueenSide(board, king)
-	case "k":
+	case castil == "k" && castilRight.BlackKingSide:
 		return C2_ValidatCastilBlackKingSide(board, king)
-	case "q":
+	case castil == "q" && castilRight.BlackQueenSide:
 		return C2_ValidatCastilBlackQueenSide(board, king)
 	default:
 		return false, game_errors.ErrInvalidCastlingRights
