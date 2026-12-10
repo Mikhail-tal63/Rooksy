@@ -5,6 +5,7 @@ import (
 	"math"
 
 	. "github.com/Mikhail-Tal63/Rooksy/internal/game/game_DTO"
+	"github.com/Mikhail-Tal63/Rooksy/internal/game/game_errors"
 )
 
 /*
@@ -973,7 +974,9 @@ func CheckIfPieceIsSupported(board [8][8]Piece, square, king Position, color Col
 	if pawn {
 		return true, nil
 	}
-
+	if king == square {
+		return false, nil
+	}
 	kingProtact, err := S2_SupportedByKing(square, king)
 	if err != nil {
 		return false, nil
@@ -1169,16 +1172,18 @@ func ValidateLegalCastiling(board [8][8]Piece, king Position, castil string) (bo
 	case "Q":
 		return C2_ValidatCastilWhiteQueenSide(board, king)
 	case "k":
-
 		return C2_ValidatCastilBlackKingSide(board, king)
 	case "q":
 		return C2_ValidatCastilBlackQueenSide(board, king)
 	default:
-		return false, nil
+		return false, game_errors.ErrInvalidCastlingRights
 	}
 }
 
-/*C2 stantds for Castling all C2 functions will be added to ValidateLegalCastiling function*/
+/*
+C2 stantds for Castling all C2 functions will be added to ValidateLegalCastiling function
+as you see there is CheckIfPieceIsSupported used in here its way to check if this square is held by an enamy piece
+*/
 func C2_ValidatCastilWhiteKingSide(board [8][8]Piece, king Position) (bool, error) {
 	if board[0][7].Type != Rook || board[0][4].Type != King {
 		return false, nil
@@ -1193,7 +1198,7 @@ func C2_ValidatCastilWhiteKingSide(board [8][8]Piece, king Position) (bool, erro
 	}
 	isG1Supported, err := CheckIfPieceIsSupported(board, *g1, king, 1)
 	if err != nil {
-		return false, nil
+		return false, err
 	}
 	if isG1Supported {
 		return false, nil
@@ -1207,10 +1212,10 @@ func C2_ValidatCastilWhiteKingSide(board [8][8]Piece, king Position) (bool, erro
 	}
 	isF1Supported, err := CheckIfPieceIsSupported(board, *f1, king, 1)
 	if err != nil {
-		return false, nil
+		return false, err
 	}
 	if isF1Supported {
-		return false, nil
+		return false, err
 	}
 	return true, nil
 }
@@ -1233,7 +1238,7 @@ func C2_ValidatCastilWhiteQueenSide(board [8][8]Piece, king Position) (bool, err
 
 	isC1Supported, err := CheckIfPieceIsSupported(board, *c1, king, 1)
 	if err != nil {
-		return false, nil
+		return false, err
 	}
 	if isC1Supported {
 		return false, nil
@@ -1247,7 +1252,7 @@ func C2_ValidatCastilWhiteQueenSide(board [8][8]Piece, king Position) (bool, err
 	}
 	isD1Supported, err := CheckIfPieceIsSupported(board, *d1, king, 1)
 	if err != nil {
-		return false, nil
+		return false, err
 	}
 	if isD1Supported {
 		return false, nil
@@ -1267,7 +1272,7 @@ func C2_ValidatCastilBlackKingSide(board [8][8]Piece, king Position) (bool, erro
 	}
 	isG8Supported, err := CheckIfPieceIsSupported(board, *g8, king, 0)
 	if err != nil {
-		return false, nil
+		return false, err
 	}
 	if isG8Supported {
 		return false, nil
@@ -1281,7 +1286,7 @@ func C2_ValidatCastilBlackKingSide(board [8][8]Piece, king Position) (bool, erro
 	}
 	isF8Supported, err := CheckIfPieceIsSupported(board, *f8, king, 0)
 	if err != nil {
-		return false, nil
+		return false, err
 	}
 	if board[f8.File][f8.Rank].Type != Empty {
 		return false, nil
@@ -1311,7 +1316,7 @@ func C2_ValidatCastilBlackQueenSide(board [8][8]Piece, king Position) (bool, err
 	}
 	isC8Supported, err := CheckIfPieceIsSupported(board, *c8, king, 0)
 	if err != nil {
-		return false, nil
+		return false, err
 	}
 	if isC8Supported {
 		return false, nil
@@ -1325,10 +1330,27 @@ func C2_ValidatCastilBlackQueenSide(board [8][8]Piece, king Position) (bool, err
 	}
 	isD8Supported, err := CheckIfPieceIsSupported(board, *d8, king, 0)
 	if err != nil {
-		return false, nil
+		return false, err
 	}
 	if isD8Supported {
 		return false, nil
 	}
 	return true, nil
+}
+
+// true if king in check false is not
+func AreYouInCheck(board [8][8]Piece, king Position) (bool, error) {
+	file := king.File
+	rank := king.Rank
+
+	color := board[file][rank].Color ^ 1
+
+	isItCheck, err := CheckIfPieceIsSupported(board, king, king, color)
+	if err != nil {
+		return false, err
+	}
+	if isItCheck {
+		return true, nil
+	}
+	return false, nil
 }
