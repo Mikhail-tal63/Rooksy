@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	game "github.com/Mikhail-Tal63/Rooksy/internal/game/game_engine/game_validate"
+	"github.com/Mikhail-Tal63/Rooksy/internal/game/game_errors"
 	. "github.com/Mikhail-Tal63/Rooksy/internal/game/game_helpers"
 )
 
@@ -1239,33 +1240,445 @@ func TestValidateKingMove(t *testing.T) {
 		}
 	}
 }
-
-/*
-func TestValidateKingMove2(t *testing.T) {
+func TestValidateLegalCastiling(t *testing.T) {
 	tests := []struct {
 		name     string
 		from     string
 		to       string
 		expected bool
-	}{{
-		name:     "King captures undefended checking rook",
-		from:     "7k/8/8/8/3Kr3/8/8/8 w - - 0 1",
-		to:       "7k/8/8/8/4K3/8/8/8 w - - 0 1",
-		expected: true,
-	}}
+	}{
+		{
+			name:     "White legal kingside castling",
+			from:     "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+			to:       "K",
+			expected: true,
+		},
+		{
+			name:     "White legal queenside castling",
+			from:     "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+			to:       "Q",
+			expected: true,
+		},
+		{
+			name:     "Black legal kingside castling",
+			from:     "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1",
+			to:       "k",
+			expected: true,
+		},
+		{
+			name:     "Black legal queenside castling",
+			from:     "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1",
+			to:       "q",
+			expected: true,
+		}, {
+			name:     "White kingside f1 occupied",
+			from:     "4k3/8/8/8/8/8/8/4KB1R w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "White kingside g1 occupied",
+			from:     "4k3/8/8/8/8/8/8/4K1NR w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "White queenside d1 occupied",
+			from:     "4k3/8/8/8/8/8/8/R2QK3 w Q - 0 1",
+			to:       "Q",
+			expected: false,
+		},
+		{
+			name:     "White queenside c1 occupied",
+			from:     "4k3/8/8/8/8/8/8/R1B1K3 w Q - 0 1",
+			to:       "Q",
+			expected: false,
+		},
+		{
+			name:     "White queenside b1 occupied",
+			from:     "4k3/8/8/8/8/8/8/RN2K3 w Q - 0 1",
+			to:       "Q",
+			expected: false,
+		},
+		{
+			name:     "Black kingside f8 occupied",
+			from:     "4kb1r/8/8/8/8/8/8/4K3 b k - 0 1",
+			to:       "k",
+			expected: false,
+		},
+		{
+			name:     "Black kingside g8 occupied",
+			from:     "4k1nr/8/8/8/8/8/8/4K3 b k - 0 1",
+			to:       "k",
+			expected: false,
+		},
+		{
+			name:     "Black queenside d8 occupied",
+			from:     "r2qk3/8/8/8/8/8/8/4K3 b q - 0 1",
+			to:       "q",
+			expected: false,
+		},
+		{
+			name:     "Black queenside c8 occupied",
+			from:     "r1b1k3/8/8/8/8/8/8/4K3 b q - 0 1",
+			to:       "q",
+			expected: false,
+		},
+		{
+			name:     "Black queenside b8 occupied",
+			from:     "rn2k3/8/8/8/8/8/8/4K3 b q - 0 1",
+			to:       "q",
+			expected: false,
+		},
+		{
+			name:     "White kingside occupied by enemy knight",
+			from:     "4k3/8/8/8/8/8/8/4K1nR w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "White queenside occupied by enemy knight",
+			from:     "4k3/8/8/8/8/8/8/Rn2K3 w Q - 0 1",
+			to:       "Q",
+			expected: false,
+		}, {
+			name:     "White kingside king in check",
+			from:     "k3r3/8/8/8/8/8/8/R3K2R w KQ - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "White queenside king in check",
+			from:     "k3r3/8/8/8/8/8/8/R3K2R w KQ - 0 1",
+			to:       "Q",
+			expected: false,
+		},
+		{
+			name:     "Black kingside king in check",
+			from:     "r3k2r/8/8/8/8/8/8/K3R3 b kq - 0 1",
+			to:       "k",
+			expected: false,
+		},
+		{
+			name:     "Black queenside king in check",
+			from:     "r3k2r/8/8/8/8/8/8/K3R3 b kq - 0 1",
+			to:       "q",
+			expected: false,
+		}, {
+			name:     "White kingside f1 attacked by rook",
+			from:     "k4r2/8/8/8/8/8/8/4K2R w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "White queenside d1 attacked by rook",
+			from:     "3r3k/8/8/8/8/8/8/R3K3 w Q - 0 1",
+			to:       "Q",
+			expected: false,
+		},
+		{
+			name:     "Black kingside f8 attacked by rook",
+			from:     "4k2r/8/8/8/8/8/8/K4R2 b k - 0 1",
+			to:       "k",
+			expected: false,
+		},
+		{
+			name:     "Black queenside d8 attacked by rook",
+			from:     "r3k3/8/8/8/8/8/8/3R3K b q - 0 1",
+			to:       "q",
+			expected: false,
+		}, {
+			name:     "White kingside f1 attacked by rook",
+			from:     "k4r2/8/8/8/8/8/8/4K2R w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "White queenside d1 attacked by rook",
+			from:     "3r3k/8/8/8/8/8/8/R3K3 w Q - 0 1",
+			to:       "Q",
+			expected: false,
+		},
+		{
+			name:     "Black kingside f8 attacked by rook",
+			from:     "4k2r/8/8/8/8/8/8/K4R2 b k - 0 1",
+			to:       "k",
+			expected: false,
+		},
+		{
+			name:     "Black queenside d8 attacked by rook",
+			from:     "r3k3/8/8/8/8/8/8/3R3K b q - 0 1",
+			to:       "q",
+			expected: false,
+		}, {
+			name:     "White kingside g1 attacked",
+			from:     "k5r1/8/8/8/8/8/8/4K2R w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "White queenside c1 attacked",
+			from:     "2r4k/8/8/8/8/8/8/R3K3 w Q - 0 1",
+			to:       "Q",
+			expected: false,
+		},
+		{
+			name:     "Black kingside g8 attacked",
+			from:     "4k2r/8/8/8/8/8/8/K5R1 b k - 0 1",
+			to:       "k",
+			expected: false,
+		},
+		{
+			name:     "Black queenside c8 attacked",
+			from:     "r3k3/8/8/8/8/8/8/2R4K b q - 0 1",
+			to:       "q",
+			expected: false,
+		}, {
+			name:     "Castling through bishop attack",
+			from:     "k7/8/8/1b6/8/8/8/4K2R w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "Castling into bishop attack",
+			from:     "k7/8/8/2b5/8/8/8/4K2R w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "Castling through knight attack",
+			from:     "k7/8/8/8/8/4n3/8/4K2R w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "Castling into knight attack",
+			from:     "k7/8/8/8/8/7n/8/4K2R w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "Castling through queen attack",
+			from:     "k4q2/8/8/8/8/8/8/4K2R w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "Castling into queen attack",
+			from:     "k5q1/8/8/8/8/8/8/4K2R w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "Castling through black pawn attack",
+			from:     "k7/8/8/8/8/8/6p1/4K2R w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "Castling into black pawn attack",
+			from:     "k7/8/8/8/8/8/7p/4K2R w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "Castling into white pawn attack",
+			from:     "4k2r/7P/8/8/8/8/8/K7 b k - 0 1",
+			to:       "k",
+			expected: false,
+		},
+		{
+			name:     "Castling into enemy king range",
+			from:     "8/8/8/8/8/8/7k/4K2R w K - 0 1",
+			to:       "K",
+			expected: false,
+		}, {
+			name:     "White kingside rook attacked but castling legal",
+			from:     "k6r/8/8/8/8/8/8/4K2R w K - 0 1",
+			to:       "K",
+			expected: true,
+		},
+		{
+			name:     "White queenside rook attacked but castling legal",
+			from:     "r6k/8/8/8/8/8/8/R3K3 w Q - 0 1",
+			to:       "Q",
+			expected: true,
+		},
+		{
+			name:     "White queenside b1 attacked but castling legal",
+			from:     "1r5k/8/8/8/8/8/8/R3K3 w Q - 0 1",
+			to:       "Q",
+			expected: true,
+		},
+		{
+			name:     "Black kingside rook attacked but castling legal",
+			from:     "4k2r/8/8/8/8/8/8/K6R b k - 0 1",
+			to:       "k",
+			expected: true,
+		},
+		{
+			name:     "Black queenside rook attacked but castling legal",
+			from:     "r3k3/8/8/8/8/8/8/R6K b q - 0 1",
+			to:       "q",
+			expected: true,
+		},
+		{
+			name:     "Black queenside b8 attacked but castling legal",
+			from:     "r3k3/8/8/8/8/8/8/1R5K b q - 0 1",
+			to:       "q",
+			expected: true,
+		},
+		{
+			name:     "White queenside a1 and b1 both attacked",
+			from:     "rr5k/8/8/8/8/8/8/R3K3 w Q - 0 1",
+			to:       "Q",
+			expected: true,
+		}, {
+			name:     "Rook attack on f1 blocked by pawn",
+			from:     "k4r2/8/5p2/8/8/8/8/4K2R w K - 0 1",
+			to:       "K",
+			expected: true,
+		},
+		{
+			name:     "Rook attack on g1 blocked by pawn",
+			from:     "k5r1/8/6p1/8/8/8/8/4K2R w K - 0 1",
+			to:       "K",
+			expected: true,
+		},
+		{
+			name:     "Bishop attack on f1 blocked",
+			from:     "k7/8/8/1b6/2p5/8/8/4K2R w K - 0 1",
+			to:       "K",
+			expected: true,
+		},
+		{
+			name:     "Queen attack on d1 blocked",
+			from:     "3q3k/8/3p4/8/8/8/8/R3K3 w Q - 0 1",
+			to:       "Q",
+			expected: true,
+		},
+		{
+			name:     "Black castling with blocked rook attack",
+			from:     "4k2r/8/8/8/8/5P2/8/K4R2 b k - 0 1",
+			to:       "k",
+			expected: true,
+		}, {
+			name:     "White castling through pinned knight attack",
+			from:     "4k3/8/8/8/8/4n3/8/4K2R w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "White castling into pinned knight attack",
+			from:     "7k/8/8/8/8/7n/8/4K2R w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "White queenside pinned knight attacks c1",
+			from:     "k7/8/8/8/8/n7/8/R3K3 w Q - 0 1",
+			to:       "Q",
+			expected: true,
+		}, {
+			name:     "White kingside rook missing",
+			from:     "4k3/8/8/8/8/8/8/4K3 w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "White queenside rook missing",
+			from:     "4k3/8/8/8/8/8/8/4K3 w Q - 0 1",
+			to:       "Q",
+			expected: false,
+		},
+		{
+			name:     "Black kingside rook missing",
+			from:     "4k3/8/8/8/8/8/8/4K3 b k - 0 1",
+			to:       "k",
+			expected: false,
+		},
+		{
+			name:     "Black queenside rook missing",
+			from:     "4k3/8/8/8/8/8/8/4K3 b q - 0 1",
+			to:       "q",
+			expected: false,
+		},
+		{
+			name:     "White kingside wrong piece instead of rook",
+			from:     "4k3/8/8/8/8/8/8/4K2N w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "White queenside wrong piece instead of rook",
+			from:     "4k3/8/8/8/8/8/8/B3K3 w Q - 0 1",
+			to:       "Q",
+			expected: false,
+		},
+		{
+			name:     "White rook on incorrect square",
+			from:     "4k3/8/8/8/8/8/7R/4K3 w K - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "White king not on starting square",
+			from:     "4k3/8/8/8/8/8/4K3/R6R w KQ - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "Black king not on starting square",
+			from:     "r6r/4k3/8/8/8/8/8/4K3 b kq - 0 1",
+			to:       "q",
+			expected: false,
+		}, {
+			name:     "White kingside castling rights available",
+			from:     "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+			to:       "K",
+			expected: true,
+		},
+		{
+			name:     "White kingside castling rights unavailable",
+			from:     "r3k2r/8/8/8/8/8/8/R3K2R w Qkq - 0 1",
+			to:       "K",
+			expected: false,
+		},
+		{
+			name:     "White queenside castling rights unavailable",
+			from:     "r3k2r/8/8/8/8/8/8/R3K2R w Kkq - 0 1",
+			to:       "Q",
+			expected: false,
+		},
+		{
+			name:     "Black kingside castling rights unavailable",
+			from:     "r3k2r/8/8/8/8/8/8/R3K2R b KQq - 0 1",
+			to:       "k",
+			expected: false,
+		},
+		{
+			name:     "Black queenside castling rights unavailable",
+			from:     "r3k2r/8/8/8/8/8/8/R3K2R b KQk - 0 1",
+			to:       "q",
+			expected: false,
+		},
+		{
+			name:     "All castling rights unavailable",
+			from:     "r3k2r/8/8/8/8/8/8/R3K2R w - - 0 1",
+			to:       "K",
+			expected: false,
+		}}
 	for _, test := range tests {
 		parseFrom, err := ParseFEN(test.from)
 		if err != nil {
 			panic(err)
 		}
-		parseTo, err := ParseFEN(test.to)
-		if err != nil {
-			panic(err)
-		}
 
-		valid, err := game.ValidateKingMove(parseFrom, parseTo)
+		valid, err := game.ValidateCastiling(*parseFrom, test.to)
 		if err != nil {
-			panic(err)
+			if err != game_errors.ErrInvalidCastlingRights {
+				panic(err)
+			}
 		}
 		if valid != test.expected {
 			t.Errorf(
@@ -1275,4 +1688,3 @@ func TestValidateKingMove2(t *testing.T) {
 		}
 	}
 }
-*/

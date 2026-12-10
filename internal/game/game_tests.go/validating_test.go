@@ -603,62 +603,12 @@ func TestProtectedPiece(t *testing.T) {
 			enamycolor--
 		}
 		//fmt.Print(to)
-		king, err := GetKingPosition(parseFrom, enamycolor)
-		if err != nil {
-			panic(err)
-		}
 
-		pin, err := CheckIfPieceIsSupported(parseFrom.Board, *to, *king, color)
-		if err != nil {
-			panic(err)
-		}
-		if pin != test.expected {
-			t.Errorf(
-				"%s: expected %v, got %v",
-				test.name, test.expected, pin,
-			)
-		}
-	}
-}
-
-/*
-func TestProtectedPiece2(t *testing.T) {
-	tests := []struct {
-		name     string
-		fen      string
-		square   string
-		expected bool
-	}{{
-		name:     "Protected by black king",
-		fen:      "8/8/8/4k3/3p4/8/8/K7 b - - 0 1",
-		square:   "d4",
-		expected: true,
-	},
-	}
-	for _, test := range tests {
-
-		parseFrom, err := ParseFEN(test.fen)
-		if err != nil {
-			panic(err)
-		}
-		to, err := ParseEnPassant(test.square)
-		color := parseFrom.Board[to.File][to.Rank].Color
-		enamycolor := color
-		if color == gameDTO.White {
-			enamycolor++
-		} else {
-			enamycolor--
-		}
-		//fmt.Print(to)
-		king, err := GetKingPosition(parseFrom, enamycolor)
-		if err != nil {
-			panic(err)
-		}
 		ownking, err := GetKingPosition(parseFrom, color)
 		if err != nil {
 			panic(err)
 		}
-		pin, err := CheckIfPieceIsSupported(parseFrom.Board, *to, *ownking, *king, color)
+		pin, err := CheckIfPieceIsSupported(parseFrom.Board, *to, *ownking, color)
 		if err != nil {
 			panic(err)
 		}
@@ -670,4 +620,3 @@ func TestProtectedPiece2(t *testing.T) {
 		}
 	}
 }
-*/

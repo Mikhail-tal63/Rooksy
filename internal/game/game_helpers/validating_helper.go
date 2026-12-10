@@ -1350,6 +1350,7 @@ func AreYouInCheck(board [8][8]Piece, king Position) (bool, error) {
 		return false, err
 	}
 	if isItCheck {
+
 		return true, nil
 	}
 	return false, nil
