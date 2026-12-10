@@ -15,6 +15,7 @@ P2 P3 refrence to the level of each function
 
 // returns the move the have been made
 func LocateMove(firstFEN, secondFEN *Fen) (*Move, error) {
+
 	var from, to Position
 	for i := 0; i < 8; i++ {
 		for j := 0; j < 8; j++ {

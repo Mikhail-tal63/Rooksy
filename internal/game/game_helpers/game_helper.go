@@ -379,3 +379,31 @@ func GetKingPosition(fen *Fen, color Colors) (*Position, error) {
 	}
 	return nil, fmt.Errorf("King is not found")
 }
+
+func CheckIfMoveIsCastil(fen1, fen2 Fen) (bool, string, error) {
+	board1 := fen1.Board
+	board2 := fen2.Board
+	switch {
+	case fen1.Castling.WhiteQueenSide:
+		if board1[0][0] != board2[0][0] && board1[0][4] != board2[0][4] {
+			return true, "Q", nil
+		}
+	case fen1.Castling.WhiteKingSide:
+		{
+			if board1[0][7] != board2[0][7] && board1[0][4] != board2[0][4] {
+				return true, "K", nil
+			}
+		}
+	case fen1.Castling.BlackKingSide:
+		{
+			if board1[7][7] != board2[7][7] && board1[7][4] != board2[7][4] {
+				return true, "k", nil
+			}
+		}
+	case fen1.Castling.BlackQueenSide:
+		if board1[7][0] != board2[7][0] && board1[7][4] != board2[7][4] {
+			return true, "q", nil
+		}
+	}
+	return false, "", nil
+}
