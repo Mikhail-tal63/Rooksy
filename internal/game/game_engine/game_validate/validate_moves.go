@@ -160,3 +160,21 @@ func ValidateKingMove(fen, secondFEN *Fen) (bool, error) {
 	}
 	return true, nil
 }
+func ValidateCastiling(fen Fen, castil string) (bool, error) {
+	var color Colors = 0
+	if castil == "K" || castil == "Q" {
+		color = 1
+	}
+	king, err := h.GetKingPosition(&fen, color)
+	if err != nil {
+		return false, err
+	}
+	legal, err := h.ValidateLegalCastiling(fen.Board, *king, castil)
+	if err != nil {
+		return false, err
+	}
+	if !legal {
+		return false, nil
+	}
+	return true, nil
+}
