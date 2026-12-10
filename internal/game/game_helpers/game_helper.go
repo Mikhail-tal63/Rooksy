@@ -221,7 +221,7 @@ func ParseCastling(s string) (CastlingRights, error) {
 	if s == "-" {
 		return castle, nil
 	}
-	fmt.Print(s)
+
 	for i := 0; i < len(s); i++ {
 
 		switch s[i] {
