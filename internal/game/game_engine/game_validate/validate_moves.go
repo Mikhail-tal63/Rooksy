@@ -165,11 +165,23 @@ func ValidateCastiling(fen Fen, castil string) (bool, error) {
 	if castil == "K" || castil == "Q" {
 		color = 1
 	}
+
 	king, err := h.GetKingPosition(&fen, color)
 	if err != nil {
 		return false, err
 	}
-	legal, err := h.ValidateLegalCastiling(fen.Board, *king, castil)
+	ownking, err := h.GetKingPosition(&fen, color^1)
+	if err != nil {
+		return false, err
+	}
+	isItCheck, err := h.AreYouInCheck(fen.Board, *ownking)
+	if err != nil {
+		return false, err
+	}
+	if isItCheck {
+		return false, nil
+	}
+	legal, err := h.ValidateLegalCastiling(fen.Board, *king, castil, fen.Castling)
 	if err != nil {
 		return false, err
 	}
