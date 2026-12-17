@@ -1,6 +1,8 @@
 package game
 
 import (
+	"fmt"
+
 	. "github.com/Mikhail-Tal63/Rooksy/internal/game/game_DTO"
 	. "github.com/Mikhail-Tal63/Rooksy/internal/game/game_errors"
 	h "github.com/Mikhail-Tal63/Rooksy/internal/game/game_helpers"
@@ -17,6 +19,24 @@ func ValidateBishopMove(fen, secondFEN *Fen) (bool, error) {
 	}
 	if !notPined {
 		return false, ErrIllegalMove
+	}
+	color := fen.Board[move.From.File][move.From.Rank].Color
+	ownking, err := h.GetKingPosition(fen, color)
+	if err != nil {
+		return false, err
+	}
+	isItCheck, err := h.AreYouInCheck(fen.Board, *ownking)
+	if err != nil {
+		return false, err
+	}
+	if isItCheck {
+		stillInCheck, err := h.AreYouInCheck(secondFEN.Board, *ownking)
+		if err != nil {
+			return false, err
+		}
+		if stillInCheck {
+			return false, nil
+		}
 	}
 	legalMove, err := h.ValidateDiagnalMoves(*move, *fen)
 	if err != nil {
@@ -46,6 +66,24 @@ func ValidateKnightMove(fen, secondFEN *Fen) (bool, error) {
 	if !legal {
 		return false, nil
 	}
+	color := fen.Board[move.From.File][move.From.Rank].Color
+	ownking, err := h.GetKingPosition(fen, color)
+	if err != nil {
+		return false, err
+	}
+	isItCheck, err := h.AreYouInCheck(fen.Board, *ownking)
+	if err != nil {
+		return false, err
+	}
+	if isItCheck {
+		stillInCheck, err := h.AreYouInCheck(secondFEN.Board, *ownking)
+		if err != nil {
+			return false, err
+		}
+		if stillInCheck {
+			return false, nil
+		}
+	}
 	return true, nil
 }
 func ValidateQueenMove(fen, secondFEN *Fen) (bool, error) {
@@ -53,6 +91,7 @@ func ValidateQueenMove(fen, secondFEN *Fen) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+
 	notPined, err := h.CheckPinedPeice(fen, *move)
 	if err != nil {
 		return false, err
@@ -77,6 +116,25 @@ func ValidateQueenMove(fen, secondFEN *Fen) (bool, error) {
 	if !legalMove {
 		return false, nil
 	}
+	color := fen.Board[move.From.File][move.From.Rank].Color
+	ownking, err := h.GetKingPosition(fen, color)
+	if err != nil {
+		return false, err
+	}
+	fmt.Print(ownking)
+	isItCheck, err := h.AreYouInCheck(fen.Board, *ownking)
+	if err != nil {
+		return false, err
+	}
+	if isItCheck {
+		stillInCheck, err := h.AreYouInCheck(secondFEN.Board, *ownking)
+		if err != nil {
+			return false, err
+		}
+		if stillInCheck {
+			return false, nil
+		}
+	}
 	return true, nil
 }
 func ValidateRookMove(fen, secondFEN *Fen) (bool, error) {
@@ -90,6 +148,24 @@ func ValidateRookMove(fen, secondFEN *Fen) (bool, error) {
 	}
 	if !notPined {
 		return false, ErrIllegalMove
+	}
+	color := fen.Board[move.From.File][move.From.Rank].Color
+	ownking, err := h.GetKingPosition(fen, color)
+	if err != nil {
+		return false, err
+	}
+	isItCheck, err := h.AreYouInCheck(fen.Board, *ownking)
+	if err != nil {
+		return false, err
+	}
+	if isItCheck {
+		stillInCheck, err := h.AreYouInCheck(secondFEN.Board, *ownking)
+		if err != nil {
+			return false, err
+		}
+		if stillInCheck {
+			return false, nil
+		}
 	}
 	legalMove, err := h.ValidateVirHorzMoves(*move, *fen)
 	if err != nil {
@@ -119,6 +195,24 @@ func ValidatePawnMove(fen, secondFEN *Fen) (bool, error) {
 	}
 	if !legal {
 		return false, nil
+	}
+	color := fen.Board[move.From.File][move.From.Rank].Color
+	ownking, err := h.GetKingPosition(fen, color)
+	if err != nil {
+		return false, err
+	}
+	isItCheck, err := h.AreYouInCheck(fen.Board, *ownking)
+	if err != nil {
+		return false, err
+	}
+	if isItCheck {
+		stillInCheck, err := h.AreYouInCheck(secondFEN.Board, *ownking)
+		if err != nil {
+			return false, err
+		}
+		if stillInCheck {
+			return false, nil
+		}
 	}
 	return true, nil
 }
