@@ -1,8 +1,6 @@
 package game
 
 import (
-	"fmt"
-
 	. "github.com/Mikhail-Tal63/Rooksy/internal/game/game_DTO"
 	. "github.com/Mikhail-Tal63/Rooksy/internal/game/game_errors"
 	h "github.com/Mikhail-Tal63/Rooksy/internal/game/game_helpers"
@@ -121,7 +119,7 @@ func ValidateQueenMove(fen, secondFEN *Fen) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	fmt.Print(ownking)
+
 	isItCheck, err := h.AreYouInCheck(fen.Board, *ownking)
 	if err != nil {
 		return false, err
@@ -204,6 +202,13 @@ func ValidatePawnMove(fen, secondFEN *Fen) (bool, error) {
 	isItCheck, err := h.AreYouInCheck(fen.Board, *ownking)
 	if err != nil {
 		return false, err
+	}
+	didYouCapturPinedEnpassent, err := h.AreYouInCheck(fen.Board, *ownking)
+	if err != nil {
+		return false, err
+	}
+	if didYouCapturPinedEnpassent {
+		return false, nil
 	}
 	if isItCheck {
 		stillInCheck, err := h.AreYouInCheck(secondFEN.Board, *ownking)
