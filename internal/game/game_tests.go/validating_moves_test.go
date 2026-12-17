@@ -3,9 +3,11 @@ package gametests
 import (
 	"testing"
 
-	game "github.com/Mikhail-Tal63/Rooksy/internal/game/game_engine/game_validate"
 	"github.com/Mikhail-Tal63/Rooksy/internal/game/game_errors"
 	. "github.com/Mikhail-Tal63/Rooksy/internal/game/game_helpers"
+	gamehelpers "github.com/Mikhail-Tal63/Rooksy/internal/game/game_helpers"
+
+	gamevalidate "github.com/Mikhail-Tal63/Rooksy/internal/game/game_validate"
 )
 
 func TestValidateknightMove(t *testing.T) {
@@ -165,7 +167,7 @@ func TestValidateknightMove(t *testing.T) {
 			panic(err)
 		}
 
-		valid, err := game.ValidateKnightMove(parseFrom, parseTo)
+		valid, err := gamevalidate.ValidateKnightMove(parseFrom, parseTo)
 		if err != nil {
 			panic(err)
 		}
@@ -556,7 +558,7 @@ func TestValidatePawnMove(t *testing.T) {
 			panic(err)
 		}
 
-		valid, err := game.ValidatePawnMove(parseFrom, parseTo)
+		valid, err := gamevalidate.ValidatePawnMove(parseFrom, parseTo)
 		if err != nil {
 			panic(err)
 		}
@@ -714,11 +716,11 @@ func TestValidateBishopMove(t *testing.T) {
 		if err != nil {
 			panic(err)
 		}
-		move, err := LocateMove(parseFrom, parseTo)
+		move, err := gamehelpers.LocateMove(parseFrom, parseTo)
 		if err != nil {
 			panic(err)
 		}
-		pin, err := ValidateDiagnalMoves(*move, *parseFrom)
+		pin, err := gamevalidate.ValidateDiagnalMoves(*move, *parseFrom)
 		if err != nil {
 			panic(err)
 		}
@@ -992,7 +994,7 @@ func TestValidateQueenMove(t *testing.T) {
 			panic(err)
 		}
 
-		pin, err := game.ValidateQueenMove(parseFrom, parseTo)
+		pin, err := gamevalidate.ValidateQueenMove(parseFrom, parseTo)
 		if err != nil {
 			panic(err)
 		}
@@ -1004,6 +1006,7 @@ func TestValidateQueenMove(t *testing.T) {
 		}
 	}
 }
+
 func TestValidateKingMove(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -1228,7 +1231,7 @@ func TestValidateKingMove(t *testing.T) {
 			panic(err)
 		}
 
-		valid, err := game.ValidateKingMove(parseFrom, parseTo)
+		valid, err := gamevalidate.ValidateKingMove(parseFrom, parseTo)
 		if err != nil {
 			panic(err)
 		}
@@ -1674,7 +1677,7 @@ func TestValidateLegalCastiling(t *testing.T) {
 			panic(err)
 		}
 
-		valid, err := game.ValidateCastiling(*parseFrom, test.to)
+		valid, err := gamevalidate.ValidateCastiling(*parseFrom, test.to)
 		if err != nil {
 			if err != game_errors.ErrInvalidCastlingRights {
 				panic(err)

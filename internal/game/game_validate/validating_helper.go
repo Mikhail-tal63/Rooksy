@@ -1,4 +1,4 @@
-package gamehelpers
+package gamevalidate
 
 import (
 	"fmt"
@@ -6,41 +6,13 @@ import (
 
 	. "github.com/Mikhail-Tal63/Rooksy/internal/game/game_DTO"
 	"github.com/Mikhail-Tal63/Rooksy/internal/game/game_errors"
+	. "github.com/Mikhail-Tal63/Rooksy/internal/game/game_helpers"
 )
 
 /*
 P_somthing is refrence for pined peice
 P2 P3 refrence to the level of each function
 */
-
-// returns the move the have been made
-func LocateMove(firstFEN, secondFEN *Fen) (*Move, error) {
-
-	var from, to Position
-	for i := 0; i < 8; i++ {
-		for j := 0; j < 8; j++ {
-			if firstFEN.Board[i][j] != secondFEN.Board[i][j] {
-				if secondFEN.Board[i][j].Type == Empty {
-					from = Position{
-						File: i,
-						Rank: j,
-					}
-				} else {
-					to = Position{
-						File: i,
-						Rank: j,
-					}
-				}
-			}
-		}
-	}
-
-	move := &Move{
-		From: from,
-		To:   to,
-	}
-	return move, nil
-}
 
 // checks if piece can go to certin squire
 func ValidateVirHorzMoves(move Move, fen Fen) (bool, error) {

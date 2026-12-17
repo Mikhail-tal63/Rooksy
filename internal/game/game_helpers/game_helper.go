@@ -380,30 +380,59 @@ func GetKingPosition(fen *Fen, color Colors) (*Position, error) {
 	return nil, fmt.Errorf("King is not found")
 }
 
-func CheckIfMoveIsCastil(fen1, fen2 Fen) (bool, string, error) {
+func CheckIfMoveIsCastil(fen1, fen2 Fen) (string, error) {
 	board1 := fen1.Board
 	board2 := fen2.Board
 	switch {
 	case fen1.Castling.WhiteQueenSide:
 		if board1[0][0] != board2[0][0] && board1[0][4] != board2[0][4] {
-			return true, "Q", nil
+			return "Q", nil
 		}
 	case fen1.Castling.WhiteKingSide:
 		{
 			if board1[0][7] != board2[0][7] && board1[0][4] != board2[0][4] {
-				return true, "K", nil
+				return "K", nil
 			}
 		}
 	case fen1.Castling.BlackKingSide:
 		{
 			if board1[7][7] != board2[7][7] && board1[7][4] != board2[7][4] {
-				return true, "k", nil
+				return "k", nil
 			}
 		}
 	case fen1.Castling.BlackQueenSide:
 		if board1[7][0] != board2[7][0] && board1[7][4] != board2[7][4] {
-			return true, "q", nil
+			return "q", nil
 		}
 	}
-	return false, "", nil
+	return "", nil
+}
+
+// returns the move the have been made
+func LocateMove(firstFEN, secondFEN *Fen) (*Move, error) {
+
+	var from, to Position
+	for i := 0; i < 8; i++ {
+		for j := 0; j < 8; j++ {
+			if firstFEN.Board[i][j] != secondFEN.Board[i][j] {
+				if secondFEN.Board[i][j].Type == Empty {
+					from = Position{
+						File: i,
+						Rank: j,
+					}
+				} else {
+					to = Position{
+						File: i,
+						Rank: j,
+					}
+				}
+			}
+		}
+	}
+
+	move := &Move{
+		From: from,
+		To:   to,
+	}
+	return move, nil
 }

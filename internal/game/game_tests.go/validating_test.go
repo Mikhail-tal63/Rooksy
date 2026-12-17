@@ -5,6 +5,7 @@ import (
 
 	gameDTO "github.com/Mikhail-Tal63/Rooksy/internal/game/game_DTO"
 	. "github.com/Mikhail-Tal63/Rooksy/internal/game/game_helpers"
+	. "github.com/Mikhail-Tal63/Rooksy/internal/game/game_validate"
 )
 
 func TestVerticalHorizontalPin(t *testing.T) {
