@@ -951,6 +951,7 @@ func CheckIfPieceIsSupported(board [8][8]Piece, square, king Position, color Col
 	}
 
 	if vh {
+
 		return true, nil
 	}
 	diagnal, err := S2_SupportedDiagnally(board, square, color)
@@ -958,6 +959,7 @@ func CheckIfPieceIsSupported(board [8][8]Piece, square, king Position, color Col
 		return false, nil
 	}
 	if diagnal {
+
 		return true, nil
 	}
 
@@ -1009,7 +1011,7 @@ func S2_SupportedVerticallyHorizantlly(board [8][8]Piece, square Position, color
 
 			if board[up][rank].Type != Empty {
 
-				if board[up][rank].Color == color && board[up][rank].Type == Rook || board[up][rank].Type == Queen {
+				if board[up][rank].Color == color && (board[up][rank].Type == Rook || board[up][rank].Type == Queen) {
 					return true, nil
 				}
 				up = 8
@@ -1019,7 +1021,7 @@ func S2_SupportedVerticallyHorizantlly(board [8][8]Piece, square Position, color
 		if down >= 0 {
 
 			if board[down][rank].Type != Empty {
-				if board[down][rank].Color == color && board[down][rank].Type == Rook || board[down][rank].Type == Queen {
+				if board[down][rank].Color == color && (board[down][rank].Type == Rook || board[down][rank].Type == Queen) {
 					return true, nil
 				}
 				down = -1
@@ -1029,7 +1031,7 @@ func S2_SupportedVerticallyHorizantlly(board [8][8]Piece, square Position, color
 		if right < 8 {
 
 			if board[file][right].Type != Empty {
-				if board[file][right].Color == color && board[file][right].Type == Rook || board[file][right].Type == Queen {
+				if board[file][right].Color == color && (board[file][right].Type == Rook || board[file][right].Type == Queen) {
 					return true, nil
 				}
 				right = 8
@@ -1040,7 +1042,7 @@ func S2_SupportedVerticallyHorizantlly(board [8][8]Piece, square Position, color
 
 			if board[file][left].Type != Empty {
 
-				if board[file][left].Color == color && board[file][left].Type == Rook || board[file][left].Type == Queen {
+				if board[file][left].Color == color && (board[file][left].Type == Rook || board[file][left].Type == Queen) {
 					return true, nil
 				}
 				left = -1
@@ -1059,7 +1061,8 @@ func S2_SupportedDiagnally(board [8][8]Piece, square Position, color Colors) (bo
 	for up < 8 && right < 8 {
 		if board[up][right].Type != Empty {
 
-			if board[up][right].Color == color && board[up][right].Type == Bishop || board[up][right].Type == Queen {
+			if board[up][right].Color == color && (board[up][right].Type == Bishop || board[up][right].Type == Queen) {
+
 				return true, nil
 			}
 			break
@@ -1073,7 +1076,7 @@ func S2_SupportedDiagnally(board [8][8]Piece, square Position, color Colors) (bo
 	for up < 8 && left > 0 {
 		if board[up][left].Type != Empty {
 
-			if board[up][left].Color == color && board[up][left].Type == Bishop || board[up][left].Type == Queen {
+			if board[up][left].Color == color && (board[up][left].Type == Bishop || board[up][left].Type == Queen) {
 				return true, nil
 			}
 			break
@@ -1087,7 +1090,7 @@ func S2_SupportedDiagnally(board [8][8]Piece, square Position, color Colors) (bo
 	for down > 0 && right < 8 {
 		if board[down][right].Type != Empty {
 
-			if board[down][right].Color == color && board[down][right].Type == Bishop || board[down][right].Type == Queen {
+			if board[down][right].Color == color && (board[down][right].Type == Bishop || board[down][right].Type == Queen) {
 				return true, nil
 			}
 			break
@@ -1101,7 +1104,7 @@ func S2_SupportedDiagnally(board [8][8]Piece, square Position, color Colors) (bo
 	for down > 0 && left > 0 {
 		if board[down][left].Type != Empty {
 
-			if board[down][left].Color == color && board[down][left].Type == Bishop || board[down][left].Type == Queen {
+			if board[down][left].Color == color && (board[down][left].Type == Bishop || board[down][left].Type == Queen) {
 				return true, nil
 			}
 			break
@@ -1356,3 +1359,172 @@ func AreYouInCheck(board [8][8]Piece, king Position) (bool, error) {
 	}
 	return false, nil
 }
+
+/*
+func AreYouInCheck(board [8][8]Piece, king Position) (bool, []Position, error) {
+	file := king.File
+	rank := king.Rank
+
+	color := board[file][rank].Color ^ 1
+
+	pos, err := CheckIfCheckedDiagnaly(board, king, color)
+	if err != nil {
+		return false, nil, err
+	}
+	return false, nil, nil
+}
+
+func CheckIfCheckedHorzVirt(board [8][8]Piece, square Position, color Colors) ([]Position, error) {
+	file := square.File
+	rank := square.Rank
+
+	var positions []Position
+
+	up := file + 1
+	down := file - 1
+	right := rank + 1
+	left := rank - 1
+	for {
+		if up > 7 && down < 0 && right > 7 && left < 0 {
+			return nil, nil
+		}
+		if up < 8 {
+			positions = append(positions, Position{
+				File: up,
+				Rank: rank,
+			})
+			if board[up][rank].Type != Empty {
+
+				if board[up][rank].Color == color && board[up][rank].Type == Rook || board[up][rank].Type == Queen {
+					return positions, nil
+				}
+				up = 8
+			}
+			up++
+		}
+		positions = positions[:0]
+		if down >= 0 {
+			positions = append(positions, Position{
+				File: down,
+				Rank: rank,
+			})
+			if board[down][rank].Type != Empty {
+				if board[down][rank].Color == color && board[down][rank].Type == Rook || board[down][rank].Type == Queen {
+					return positions, nil
+				}
+				down = -1
+			}
+			down--
+		}
+		positions = positions[:0]
+		if right < 8 {
+			positions = append(positions, Position{
+				File: file,
+				Rank: right,
+			})
+			if board[file][right].Type != Empty {
+				if board[file][right].Color == color && board[file][right].Type == Rook || board[file][right].Type == Queen {
+					return positions, nil
+				}
+				right = 8
+			}
+			right++
+		}
+		positions = positions[:0]
+		if left >= 0 {
+			positions = append(positions, Position{
+				File: file,
+				Rank: left,
+			})
+			if board[file][left].Type != Empty {
+
+				if board[file][left].Color == color && board[file][left].Type == Rook || board[file][left].Type == Queen {
+					return positions, nil
+				}
+				left = -1
+			}
+			left--
+		}
+	}
+}
+func CheckIfCheckedDiagnaly(board [8][8]Piece, square Position, color Colors) ([]Position, error) {
+	file := square.File
+	rank := square.Rank
+	up := file + 1
+	down := file - 1
+	right := rank + 1
+	left := rank - 1
+	var positions []Position
+	for up < 8 && right < 8 {
+		positions = append(positions, Position{
+			File: up,
+			Rank: right,
+		})
+		if board[up][right].Type != Empty {
+
+			if board[up][right].Color == color && board[up][right].Type == Bishop || board[up][right].Type == Queen {
+				return positions, nil
+			}
+			break
+		}
+		up++
+		right++
+	}
+	positions = positions[:0]
+	up = file + 1
+	left = rank - 1
+	for up < 8 && left > 0 {
+		positions = append(positions, Position{
+			File: up,
+			Rank: left,
+		})
+		if board[up][left].Type != Empty {
+
+			if board[up][left].Color == color && board[up][left].Type == Bishop || board[up][left].Type == Queen {
+				return positions, nil
+			}
+			break
+		}
+		up++
+		left--
+	}
+	positions = positions[:0]
+	down = file - 1
+	right = rank + 1
+	for down > 0 && right < 8 {
+		positions = append(positions, Position{
+			File: down,
+			Rank: right,
+		})
+		if board[down][right].Type != Empty {
+
+			if board[down][right].Color == color && board[down][right].Type == Bishop || board[down][right].Type == Queen {
+				return positions, nil
+			}
+			break
+		}
+		down--
+		right++
+	}
+	positions = positions[:0]
+	down = file - 1
+	left = rank - 1
+	for down > 0 && left > 0 {
+		positions = append(positions, Position{
+			File: up,
+			Rank: right,
+		})
+		if board[down][left].Type != Empty {
+
+			if board[down][left].Color == color && board[down][left].Type == Bishop || board[down][left].Type == Queen {
+				return positions, nil
+			}
+			break
+		}
+		down--
+		left--
+	}
+
+	return nil, nil
+}
+*/
