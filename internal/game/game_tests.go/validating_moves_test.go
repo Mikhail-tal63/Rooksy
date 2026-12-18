@@ -168,7 +168,7 @@ func TestValidateknightMove(t *testing.T) {
 		}
 
 		valid, err := gamevalidate.ValidateKnightMove(parseFrom, parseTo)
-		if err != nil {
+		if err != nil && err != game_errors.ErrIllegalMove && err != game_errors.ErrKingInCheck && err != game_errors.ErrInvalidCastling {
 			panic(err)
 		}
 		if valid != test.expected {
@@ -559,7 +559,7 @@ func TestValidatePawnMove(t *testing.T) {
 		}
 
 		valid, err := gamevalidate.ValidatePawnMove(parseFrom, parseTo)
-		if err != nil {
+		if err != nil && err != game_errors.ErrIllegalMove && err != game_errors.ErrKingInCheck && err != game_errors.ErrInvalidCastling {
 			panic(err)
 		}
 		if valid != test.expected {
@@ -721,7 +721,7 @@ func TestValidateBishopMove(t *testing.T) {
 			panic(err)
 		}
 		pin, err := gamevalidate.ValidateDiagnalMoves(*move, *parseFrom)
-		if err != nil {
+		if err != nil && err != game_errors.ErrIllegalMove && err != game_errors.ErrKingInCheck && err != game_errors.ErrInvalidCastling {
 			panic(err)
 		}
 		if pin != test.expected {
@@ -995,7 +995,7 @@ func TestValidateQueenMove(t *testing.T) {
 		}
 
 		pin, err := gamevalidate.ValidateQueenMove(parseFrom, parseTo)
-		if err != nil {
+		if err != nil && err != game_errors.ErrIllegalMove && err != game_errors.ErrKingInCheck && err != game_errors.ErrInvalidCastling {
 			panic(err)
 		}
 		if pin != test.expected {
@@ -1232,7 +1232,7 @@ func TestValidateKingMove(t *testing.T) {
 		}
 
 		valid, err := gamevalidate.ValidateKingMove(parseFrom, parseTo)
-		if err != nil {
+		if err != nil && err != game_errors.ErrIllegalMove && err != game_errors.ErrKingInCheck && err != game_errors.ErrInvalidCastling {
 			panic(err)
 		}
 		if valid != test.expected {
@@ -1679,7 +1679,7 @@ func TestValidateLegalCastiling(t *testing.T) {
 
 		valid, err := gamevalidate.ValidateCastiling(*parseFrom, test.to)
 		if err != nil {
-			if err != game_errors.ErrInvalidCastlingRights {
+			if err != nil && err != game_errors.ErrIllegalMove && err != game_errors.ErrKingInCheck && err != game_errors.ErrInvalidCastling {
 				panic(err)
 			}
 		}

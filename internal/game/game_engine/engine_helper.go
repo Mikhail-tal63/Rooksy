@@ -118,6 +118,16 @@ func MoveCounter(activeColor Colors, count int) int {
 	return count
 }
 
+func FiftyMoveCounter(move Move, board [8][8]Piece, count int) int {
+	if board[move.From.File][move.From.Rank].Type == Pawn {
+		return 0
+	}
+	if board[move.To.File][move.To.Rank].Type != Empty {
+		return 0
+	}
+	return count + 1
+}
+
 func MockFEN(NewBoard [8][8]Piece) Fen {
 	fen := Fen{
 		Board: NewBoard,

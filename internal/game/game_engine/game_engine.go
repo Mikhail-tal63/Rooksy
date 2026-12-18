@@ -1,0 +1,40 @@
+package game
+
+import (
+	. "github.com/Mikhail-Tal63/Rooksy/internal/game/game_DTO"
+	gamehelpers "github.com/Mikhail-Tal63/Rooksy/internal/game/game_helpers"
+)
+
+func SubmitMove(fen Fen, NewBoard [8][8]Piece) (*Fen, error) {
+	newfen := MockFEN(NewBoard)
+
+	legal, err := ValidateMove(fen, newfen)
+	if err != nil {
+		return nil, err
+	}
+	if !legal {
+		return nil, err
+	}
+	move, err := gamehelpers.LocateMove(&fen, &newfen)
+	if err != nil {
+		return nil, err
+	}
+	enPassant, err := DetectEnPassant(fen, *move)
+	if err != nil {
+		return nil, err
+	}
+	castil, err := UpDateCastilingState(*move, fen)
+	if err != nil {
+		return nil, err
+	}
+	moveCount := MoveCounter(fen.ActiveColor, fen.FullmoveCount)
+	fiftymove := FiftyMoveCounter(*move, fen.Board, fen.FiftyMove)
+	finalFEN := Fen{
+		Board:         NewBoard,
+		EnPassant:     enPassant,
+		Castling:      castil,
+		FiftyMove:     fiftymove,
+		FullmoveCount: moveCount,
+	}
+	return &finalFEN, nil
+}
