@@ -2,7 +2,6 @@ package game
 
 import (
 	. "github.com/Mikhail-Tal63/Rooksy/internal/game/game_DTO"
-	"github.com/Mikhail-Tal63/Rooksy/internal/game/game_errors"
 	gamehelpers "github.com/Mikhail-Tal63/Rooksy/internal/game/game_helpers"
 	gamevalidate "github.com/Mikhail-Tal63/Rooksy/internal/game/game_validate"
 )
@@ -42,6 +41,34 @@ func ValidateMove(fen, newfen Fen) (bool, error) {
 	case King:
 		return gamevalidate.ValidateKingMove(&fen, &newfen)
 	default:
-		return false, game_errors.ErrInvalidPiece
+		return false, err
 	}
+}
+
+func DetectEnPassant(fen Fen, move Move) (string, error) {
+
+	file := move.From.File
+	rank := move.From.Rank
+	color := fen.Board[file][rank].Color
+	if fen.Board[file][rank].Type != Pawn {
+		return "", nil
+	}
+	diff := move.To.File - file
+	if diff != 2 && diff != -2 {
+		return "", nil
+	}
+	enpassant := Position{File: (file + move.To.File) / 2, Rank: rank}
+	if rank < 7 && fen.Board[move.To.File][move.To.Rank+1].Color == color^1 && fen.Board[move.To.File][move.To.Rank+1].Type == Pawn {
+		return gamehelpers.ParseToStringEnPassant(enpassant)
+	}
+	if rank > 0 && fen.Board[move.To.File][move.To.Rank-1].Color == color^1 && fen.Board[move.To.File][move.To.Rank-1].Type == Pawn {
+		return gamehelpers.ParseToStringEnPassant(enpassant)
+	}
+	return "", nil
+}
+func MockFEN(NewBoard [8][8]Piece) Fen {
+	fen := Fen{
+		Board: NewBoard,
+	}
+	return fen
 }
