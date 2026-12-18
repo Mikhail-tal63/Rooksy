@@ -436,3 +436,12 @@ func LocateMove(firstFEN, secondFEN *Fen) (*Move, error) {
 	}
 	return move, nil
 }
+
+func ParseToStringEnPassant(pos Position) (string, error) {
+
+	rank := pos.Rank
+
+	stringfyRank := rune('A' + rank)
+	stringfyFile := rune(pos.File)
+	return string(stringfyRank + stringfyFile), nil
+}
