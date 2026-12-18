@@ -111,6 +111,13 @@ func UpDateCastilingState(move Move, fen Fen) (CastlingRights, error) {
 	return NewCastil, nil
 }
 
+func MoveCounter(activeColor Colors, count int) int {
+	if activeColor == White {
+		return count + 1
+	}
+	return count
+}
+
 func MockFEN(NewBoard [8][8]Piece) Fen {
 	fen := Fen{
 		Board: NewBoard,
