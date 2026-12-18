@@ -4,7 +4,9 @@ import (
 	"testing"
 
 	gameDTO "github.com/Mikhail-Tal63/Rooksy/internal/game/game_DTO"
+	game "github.com/Mikhail-Tal63/Rooksy/internal/game/game_engine"
 	. "github.com/Mikhail-Tal63/Rooksy/internal/game/game_helpers"
+	gamehelpers "github.com/Mikhail-Tal63/Rooksy/internal/game/game_helpers"
 	. "github.com/Mikhail-Tal63/Rooksy/internal/game/game_validate"
 )
 
@@ -617,6 +619,279 @@ func TestProtectedPiece(t *testing.T) {
 			t.Errorf(
 				"%s: expected %v, got %v",
 				test.name, test.expected, pin,
+			)
+		}
+	}
+}
+
+func TestUpDateCastilingState(t *testing.T) {
+	tests := []struct {
+		name     string
+		from     string
+		to       string
+		expected gameDTO.CastlingRights
+	}{
+		{
+			name: "Normal knight move",
+			from: "r3k2r/8/8/8/8/8/8/RN2K2R w KQkq - 0 1",
+			to:   "r3k2r/8/8/8/8/2N5/8/R3K2R b KQkq - 1 1",
+			expected: gameDTO.CastlingRights{
+				WhiteKingSide:  true,
+				WhiteQueenSide: true,
+				BlackKingSide:  true,
+				BlackQueenSide: true,
+			},
+		},
+		{
+			name: "White king moves",
+			from: "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+			to:   "r3k2r/8/8/8/8/8/4K3/R6R b KQkq - 1 1",
+			expected: gameDTO.CastlingRights{
+				BlackKingSide:  true,
+				BlackQueenSide: true,
+			},
+		},
+		{
+			name: "Black king moves",
+			from: "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1",
+			to:   "r6r/4k3/8/8/8/8/8/R3K2R w KQkq - 1 2",
+			expected: gameDTO.CastlingRights{
+				WhiteKingSide:  true,
+				WhiteQueenSide: true,
+			},
+		},
+		{
+			name: "White kingside rook moves",
+			from: "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+			to:   "r3k2r/8/8/8/8/8/7R/R3K3 b KQkq - 1 1",
+			expected: gameDTO.CastlingRights{
+				WhiteQueenSide: true,
+				BlackKingSide:  true,
+				BlackQueenSide: true,
+			},
+		},
+		{
+			name: "White queenside rook moves",
+			from: "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+			to:   "r3k2r/8/8/8/8/8/R7/4K2R b KQkq - 1 1",
+			expected: gameDTO.CastlingRights{
+				WhiteKingSide:  true,
+				BlackKingSide:  true,
+				BlackQueenSide: true,
+			},
+		},
+		{
+			name: "Black kingside rook moves",
+			from: "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1",
+			to:   "r3k3/7r/8/8/8/8/8/R3K2R w KQkq - 1 2",
+			expected: gameDTO.CastlingRights{
+				WhiteKingSide:  true,
+				WhiteQueenSide: true,
+				BlackQueenSide: true,
+			},
+		},
+		{
+			name: "Black queenside rook moves",
+			from: "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1",
+			to:   "4k2r/r7/8/8/8/8/8/R3K2R w KQkq - 1 2",
+			expected: gameDTO.CastlingRights{
+				WhiteKingSide:  true,
+				WhiteQueenSide: true,
+				BlackKingSide:  true,
+			},
+		},
+		{
+			name: "White castles kingside",
+			from: "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+			to:   "r3k2r/8/8/8/8/8/8/R4RK1 b KQkq - 1 1",
+			expected: gameDTO.CastlingRights{
+				BlackKingSide:  true,
+				BlackQueenSide: true,
+			},
+		},
+		{
+			name: "White castles queenside",
+			from: "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+			to:   "r3k2r/8/8/8/8/8/8/2KR3R b KQkq - 1 1",
+			expected: gameDTO.CastlingRights{
+				BlackKingSide:  true,
+				BlackQueenSide: true,
+			},
+		},
+		{
+			name: "Black castles kingside",
+			from: "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1",
+			to:   "r4rk1/8/8/8/8/8/8/R3K2R w KQkq - 1 2",
+			expected: gameDTO.CastlingRights{
+				WhiteKingSide:  true,
+				WhiteQueenSide: true,
+			},
+		},
+		{
+			name: "Black castles queenside",
+			from: "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1",
+			to:   "2kr3r/8/8/8/8/8/8/R3K2R w KQkq - 1 2",
+			expected: gameDTO.CastlingRights{
+				WhiteKingSide:  true,
+				WhiteQueenSide: true,
+			},
+		},
+		{
+			name: "White rook captures black queenside rook",
+			from: "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+			to:   "R3k2r/8/8/8/8/8/8/4K2R b KQkq - 0 1",
+			expected: gameDTO.CastlingRights{
+				WhiteKingSide: true,
+				BlackKingSide: true,
+			},
+		},
+		{
+			name: "Black rook captures white kingside rook",
+			from: "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1",
+			to:   "r3k3/8/8/8/8/8/8/R3K2r w KQkq - 0 2",
+			expected: gameDTO.CastlingRights{
+				WhiteQueenSide: true,
+				BlackQueenSide: true,
+			},
+		},
+		{
+			name: "White bishop captures black kingside rook",
+			from: "r3k2r/6B1/8/8/8/8/8/R3K2R w KQkq - 0 1",
+			to:   "r3k2B/8/8/8/8/8/8/R3K2R b KQkq - 0 1",
+			expected: gameDTO.CastlingRights{
+				WhiteKingSide:  true,
+				WhiteQueenSide: true,
+				BlackQueenSide: true,
+			},
+		},
+		{
+			name: "Black bishop captures white queenside rook",
+			from: "r3k2r/8/8/8/8/8/1b6/R3K2R b KQkq - 0 1",
+			to:   "r3k2r/8/8/8/8/8/8/b3K2R w KQkq - 0 2",
+			expected: gameDTO.CastlingRights{
+				WhiteKingSide:  true,
+				BlackKingSide:  true,
+				BlackQueenSide: true,
+			},
+		},
+		{
+			name: "White pawn promotes and captures rook",
+			from: "r3k2r/6P1/8/8/8/8/8/R3K2R w KQkq - 0 1",
+			to:   "r3k2Q/8/8/8/8/8/8/R3K2R b KQkq - 0 1",
+			expected: gameDTO.CastlingRights{
+				WhiteKingSide:  true,
+				WhiteQueenSide: true,
+				BlackQueenSide: true,
+			},
+		},
+		{
+			name: "Rook returns to original square",
+			from: "r3k2r/8/8/8/8/8/7R/R3K3 w Qkq - 0 1",
+			to:   "r3k2r/8/8/8/8/8/8/R3K2R b Qkq - 1 1",
+			expected: gameDTO.CastlingRights{
+				WhiteQueenSide: true,
+				BlackKingSide:  true,
+				BlackQueenSide: true,
+			},
+		},
+		{
+			name: "King returns to original square",
+			from: "r3k2r/8/8/8/8/8/4K3/R6R w kq - 0 1",
+			to:   "r3k2r/8/8/8/8/8/8/R3K2R b kq - 1 1",
+			expected: gameDTO.CastlingRights{
+				BlackKingSide:  true,
+				BlackQueenSide: true,
+			},
+		},
+		{
+			name: "Rook moves from non-original square",
+			from: "r3k2r/8/8/8/8/8/R7/4K2R w Kkq - 0 1",
+			to:   "r3k2r/8/8/8/8/R7/8/4K2R b Kkq - 1 1",
+			expected: gameDTO.CastlingRights{
+				WhiteKingSide:  true,
+				BlackKingSide:  true,
+				BlackQueenSide: true,
+			},
+		},
+		{
+			name:     "Last castling right removed",
+			from:     "r3k2r/8/8/8/8/8/8/R3K2R w K - 0 1",
+			to:       "r3k2r/8/8/8/8/8/7R/R3K3 b K - 1 1",
+			expected: gameDTO.CastlingRights{},
+		},
+		{
+			name:     "No castling rights remaining",
+			from:     "r3k2r/8/8/8/8/8/8/R3K2R w - - 0 1",
+			to:       "r3k2r/8/8/8/8/8/4K3/R6R b - - 1 1",
+			expected: gameDTO.CastlingRights{},
+		},
+	}
+
+	for _, test := range tests {
+		parseFrom, err := ParseFEN(test.from)
+		if err != nil {
+			panic(err)
+		}
+		parseTo, err := ParseFEN(test.to)
+		if err != nil {
+			panic(err)
+		}
+		move, err := LocateMove(parseFrom, parseTo)
+		if err != nil {
+			panic(err)
+		}
+		castileString, err := gamehelpers.CheckIfMoveIsCastil(*parseFrom, *parseTo)
+		if err != nil {
+			panic(err)
+		}
+		res, err := game.UpDateCastilingState(castileString, move, *parseFrom)
+		if err != nil {
+			panic(err)
+		}
+
+		if res != test.expected {
+			t.Errorf(
+				"%s: expected %v, got %v",
+				test.name, test.expected, res,
+			)
+		}
+	}
+}
+
+func TestDetectEnPassant(t *testing.T) {
+	tests := []struct {
+		name     string
+		from     string
+		to       string
+		expected string
+	}{}
+
+	for _, test := range tests {
+		parseFrom, err := ParseFEN(test.from)
+		if err != nil {
+			panic(err)
+		}
+		parseTo, err := ParseFEN(test.to)
+		if err != nil {
+			panic(err)
+		}
+		move, err := LocateMove(parseFrom, parseTo)
+		if err != nil {
+			panic(err)
+		}
+		castileString, err := gamehelpers.CheckIfMoveIsCastil(*parseFrom, *parseTo)
+		if err != nil {
+			panic(err)
+		}
+		res, err := game.UpDateCastilingState(castileString, move, *parseFrom)
+		if err != nil {
+			panic(err)
+		}
+
+		if res != res {
+			t.Errorf(
+				"%s: expected %v, got %v",
+				test.name, test.expected, res,
 			)
 		}
 	}
