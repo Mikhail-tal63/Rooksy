@@ -51,11 +51,11 @@ func DetectEnPassant(fen Fen, move Move) (string, error) {
 	rank := move.From.Rank
 	color := fen.Board[file][rank].Color
 	if fen.Board[file][rank].Type != Pawn {
-		return "", nil
+		return "-", nil
 	}
 	diff := move.To.File - file
 	if diff != 2 && diff != -2 {
-		return "", nil
+		return "-", nil
 	}
 	enpassant := Position{File: (file + move.To.File) / 2, Rank: rank}
 	if rank < 7 && fen.Board[move.To.File][move.To.Rank+1].Color == color^1 && fen.Board[move.To.File][move.To.Rank+1].Type == Pawn {
@@ -64,8 +64,53 @@ func DetectEnPassant(fen Fen, move Move) (string, error) {
 	if rank > 0 && fen.Board[move.To.File][move.To.Rank-1].Color == color^1 && fen.Board[move.To.File][move.To.Rank-1].Type == Pawn {
 		return gamehelpers.ParseToStringEnPassant(enpassant)
 	}
-	return "", nil
+	return "-", nil
 }
+
+func UpDateCastilingState(move Move, fen Fen) (CastlingRights, error) {
+	sqr := fen.Board[move.From.File][move.From.Rank]
+	var whiteKingSide, whiteQueenSide, blackKingSide, blackQueenSide bool
+	whiteQueenSide = fen.Castling.WhiteQueenSide
+	whiteKingSide = fen.Castling.WhiteKingSide
+	blackKingSide = fen.Castling.BlackKingSide
+	blackQueenSide = fen.Castling.BlackQueenSide
+	file := move.From.File
+	rank := move.From.Rank
+	cas := fen.Castling
+	if sqr.Color == White {
+		if (file == 0 || rank == 4) && (!cas.WhiteKingSide || !cas.WhiteQueenSide) {
+			whiteKingSide = false
+			whiteQueenSide = false
+		} else {
+			if (file == 0 || rank == 7) && !cas.WhiteKingSide {
+				whiteKingSide = false
+			}
+			if (file == 0 || rank == 0) && !cas.WhiteQueenSide {
+				whiteQueenSide = false
+			}
+		}
+	} else {
+		if (file == 7 || rank == 4) && (!cas.BlackQueenSide || !cas.BlackKingSide) {
+			blackKingSide = false
+			blackQueenSide = false
+		} else {
+			if (file == 7 || rank == 7) && !cas.BlackQueenSide {
+				blackKingSide = false
+			}
+			if (file == 7 || rank == 7) && !cas.BlackQueenSide {
+				blackQueenSide = false
+			}
+		}
+	}
+	NewCastil := CastlingRights{
+		WhiteQueenSide: whiteQueenSide,
+		WhiteKingSide:  whiteKingSide,
+		BlackKingSide:  blackKingSide,
+		BlackQueenSide: blackQueenSide,
+	}
+	return NewCastil, nil
+}
+
 func MockFEN(NewBoard [8][8]Piece) Fen {
 	fen := Fen{
 		Board: NewBoard,
