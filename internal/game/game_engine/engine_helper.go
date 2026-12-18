@@ -67,37 +67,64 @@ func DetectEnPassant(fen Fen, move Move) (string, error) {
 	return "-", nil
 }
 
-func UpDateCastilingState(move Move, fen Fen) (CastlingRights, error) {
-	sqr := fen.Board[move.From.File][move.From.Rank]
+func UpDateCastilingState(casString string, move *Move, fen Fen) (CastlingRights, error) {
+
 	var whiteKingSide, whiteQueenSide, blackKingSide, blackQueenSide bool
 	whiteQueenSide = fen.Castling.WhiteQueenSide
 	whiteKingSide = fen.Castling.WhiteKingSide
 	blackKingSide = fen.Castling.BlackKingSide
 	blackQueenSide = fen.Castling.BlackQueenSide
+	if casString != "" {
+		if casString == "Q" || casString == "K" {
+
+			whiteKingSide = false
+			whiteQueenSide = false
+			NewCastil := CastlingRights{
+				WhiteQueenSide: whiteQueenSide,
+				WhiteKingSide:  whiteKingSide,
+				BlackKingSide:  blackKingSide,
+				BlackQueenSide: blackQueenSide,
+			}
+			return NewCastil, nil
+		} else {
+			blackKingSide = false
+			blackQueenSide = false
+			NewCastil := CastlingRights{
+				WhiteQueenSide: whiteQueenSide,
+				WhiteKingSide:  whiteKingSide,
+				BlackKingSide:  blackKingSide,
+				BlackQueenSide: blackQueenSide,
+			}
+			return NewCastil, nil
+		}
+	}
+	sqr := fen.Board[move.From.File][move.From.Rank]
 	file := move.From.File
 	rank := move.From.Rank
 	cas := fen.Castling
 	if sqr.Color == White {
-		if (file == 0 || rank == 4) && (!cas.WhiteKingSide || !cas.WhiteQueenSide) {
+		if (file == 0 && rank == 4) && (cas.WhiteKingSide || cas.WhiteQueenSide) {
+
 			whiteKingSide = false
 			whiteQueenSide = false
 		} else {
-			if (file == 0 || rank == 7) && !cas.WhiteKingSide {
+			if (file == 0 && rank == 7) && cas.WhiteKingSide {
 				whiteKingSide = false
 			}
-			if (file == 0 || rank == 0) && !cas.WhiteQueenSide {
+			if (file == 0 && rank == 0) && cas.WhiteQueenSide {
 				whiteQueenSide = false
 			}
 		}
 	} else {
-		if (file == 7 || rank == 4) && (!cas.BlackQueenSide || !cas.BlackKingSide) {
+		if (file == 7 && rank == 4) && (cas.BlackQueenSide || cas.BlackKingSide) {
+
 			blackKingSide = false
 			blackQueenSide = false
 		} else {
-			if (file == 7 || rank == 7) && !cas.BlackQueenSide {
+			if (file == 7 && rank == 7) && cas.BlackQueenSide {
 				blackKingSide = false
 			}
-			if (file == 7 || rank == 7) && !cas.BlackQueenSide {
+			if (file == 7 && rank == 0) && cas.BlackQueenSide {
 				blackQueenSide = false
 			}
 		}
