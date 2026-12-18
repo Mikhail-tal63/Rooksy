@@ -384,26 +384,25 @@ func CheckIfMoveIsCastil(fen1, fen2 Fen) (string, error) {
 	board1 := fen1.Board
 	board2 := fen2.Board
 	switch {
-	case fen1.Castling.WhiteQueenSide:
-		if board1[0][0] != board2[0][0] && board1[0][4] != board2[0][4] {
-			return "Q", nil
-		}
-	case fen1.Castling.WhiteKingSide:
+	case board1[0][0] != board2[0][0] && board1[0][4] != board2[0][4]:
+
+		return "Q", nil
+
+	case board1[0][7] != board2[0][7] && board1[0][4] != board2[0][4]:
 		{
-			if board1[0][7] != board2[0][7] && board1[0][4] != board2[0][4] {
-				return "K", nil
-			}
+
+			return "K", nil
+
 		}
-	case fen1.Castling.BlackKingSide:
+	case board1[7][7] != board2[7][7] && board1[7][4] != board2[7][4]:
 		{
-			if board1[7][7] != board2[7][7] && board1[7][4] != board2[7][4] {
-				return "k", nil
-			}
+
+			return "k", nil
+
 		}
-	case fen1.Castling.BlackQueenSide:
-		if board1[7][0] != board2[7][0] && board1[7][4] != board2[7][4] {
-			return "q", nil
-		}
+	case board1[7][0] != board2[7][0] && board1[7][4] != board2[7][4]:
+		return "q", nil
+
 	}
 	return "", nil
 }
