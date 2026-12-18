@@ -102,9 +102,18 @@ func UpDateCastilingState(casString string, move *Move, fen Fen) (CastlingRights
 	file := move.From.File
 	rank := move.From.Rank
 	cas := fen.Castling
-	if sqr.Color == White {
-		if (file == 0 && rank == 4) && (cas.WhiteKingSide || cas.WhiteQueenSide) {
 
+	if sqr.Color == White {
+
+		if (move.To.File == 7 && move.To.Rank == 7) && cas.BlackQueenSide {
+			blackKingSide = false
+		}
+
+		if (move.To.File == 7 && move.To.Rank == 0) && cas.BlackQueenSide {
+
+			blackQueenSide = false
+		}
+		if (file == 0 && rank == 4) && (cas.WhiteKingSide || cas.WhiteQueenSide) {
 			whiteKingSide = false
 			whiteQueenSide = false
 		} else {
@@ -115,7 +124,15 @@ func UpDateCastilingState(casString string, move *Move, fen Fen) (CastlingRights
 				whiteQueenSide = false
 			}
 		}
+
 	} else {
+		if (move.To.File == 0 && move.To.Rank == 7) && cas.WhiteKingSide {
+			whiteKingSide = false
+		}
+		if (move.To.File == 0 && move.To.Rank == 0) && cas.WhiteQueenSide {
+			whiteQueenSide = false
+		}
+
 		if (file == 7 && rank == 4) && (cas.BlackQueenSide || cas.BlackKingSide) {
 
 			blackKingSide = false
@@ -128,6 +145,7 @@ func UpDateCastilingState(casString string, move *Move, fen Fen) (CastlingRights
 				blackQueenSide = false
 			}
 		}
+
 	}
 	NewCastil := CastlingRights{
 		WhiteQueenSide: whiteQueenSide,

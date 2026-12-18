@@ -19,11 +19,15 @@ func SubmitMove(fen Fen, NewBoard [8][8]Piece) (*Fen, error) {
 	if err != nil {
 		return nil, err
 	}
+	castileString, err := gamehelpers.CheckIfMoveIsCastil(fen, newfen)
+	if err != nil {
+		return nil, err
+	}
 	enPassant, err := DetectEnPassant(fen, *move)
 	if err != nil {
 		return nil, err
 	}
-	castil, err := UpDateCastilingState(*move, fen)
+	castil, err := UpDateCastilingState(castileString, move, fen)
 	if err != nil {
 		return nil, err
 	}
