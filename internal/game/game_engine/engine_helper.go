@@ -2,16 +2,13 @@ package game
 
 import (
 	. "github.com/Mikhail-Tal63/Rooksy/internal/game/game_DTO"
+	"github.com/Mikhail-Tal63/Rooksy/internal/game/game_errors"
 	gamehelpers "github.com/Mikhail-Tal63/Rooksy/internal/game/game_helpers"
 	gamevalidate "github.com/Mikhail-Tal63/Rooksy/internal/game/game_validate"
 )
 
-func ValidateMove(fen, newfen Fen) (bool, error) {
+func ValidateMove(castileString string, move *Move, fen, newfen Fen) (bool, error) {
 
-	castileString, err := gamehelpers.CheckIfMoveIsCastil(fen, newfen)
-	if err != nil {
-		return false, err
-	}
 	if castileString != "" {
 		legal, err := gamevalidate.ValidateCastiling(fen, castileString)
 		if err != nil {
@@ -21,10 +18,6 @@ func ValidateMove(fen, newfen Fen) (bool, error) {
 			return true, nil
 		}
 		return false, nil
-	}
-	move, err := gamehelpers.LocateMove(&fen, &newfen)
-	if err != nil {
-		return false, err
 	}
 
 	switch fen.Board[move.From.File][move.From.Rank].Type {
@@ -41,7 +34,7 @@ func ValidateMove(fen, newfen Fen) (bool, error) {
 	case King:
 		return gamevalidate.ValidateKingMove(&fen, &newfen)
 	default:
-		return false, err
+		return false, game_errors.ErrInvalidPiece
 	}
 }
 
@@ -58,6 +51,7 @@ func DetectEnPassant(fen Fen, move Move) (string, error) {
 		return "-", nil
 	}
 	enpassant := Position{File: (file + move.To.File) / 2, Rank: rank}
+
 	if rank < 7 && fen.Board[move.To.File][move.To.Rank+1].Color == color^1 && fen.Board[move.To.File][move.To.Rank+1].Type == Pawn {
 		return gamehelpers.ParseToStringEnPassant(enpassant)
 	}

@@ -440,7 +440,7 @@ func ParseToStringEnPassant(pos Position) (string, error) {
 
 	rank := pos.Rank
 
-	stringfyRank := rune('A' + rank)
-	stringfyFile := rune(pos.File)
-	return string(stringfyRank + stringfyFile), nil
+	stringfyRank := rune('a' + rank)
+	stringfyFile := strconv.Itoa(pos.File + 1)
+	return string(stringfyRank) + string(stringfyFile), nil
 }

@@ -7,14 +7,6 @@ import (
 
 func SubmitMove(fen Fen, NewBoard [8][8]Piece) (*Fen, error) {
 	newfen := MockFEN(NewBoard)
-
-	legal, err := ValidateMove(fen, newfen)
-	if err != nil {
-		return nil, err
-	}
-	if !legal {
-		return nil, err
-	}
 	move, err := gamehelpers.LocateMove(&fen, &newfen)
 	if err != nil {
 		return nil, err
@@ -23,6 +15,14 @@ func SubmitMove(fen Fen, NewBoard [8][8]Piece) (*Fen, error) {
 	if err != nil {
 		return nil, err
 	}
+	legal, err := ValidateMove(castileString, move, fen, newfen)
+	if err != nil {
+		return nil, err
+	}
+	if !legal {
+		return nil, err
+	}
+
 	enPassant, err := DetectEnPassant(fen, *move)
 	if err != nil {
 		return nil, err

@@ -864,7 +864,128 @@ func TestDetectEnPassant(t *testing.T) {
 		from     string
 		to       string
 		expected string
-	}{}
+	}{
+		{
+			name:     "White double push with enemy pawn on left",
+			from:     "4k3/8/8/8/3p4/8/4P3/4K3 w - - 0 1",
+			to:       "4k3/8/8/8/3pP3/8/8/4K3 b - - 0 1",
+			expected: "e3",
+		},
+		{
+			name:     "White double push with enemy pawn on right",
+			from:     "4k3/8/8/8/5p2/8/4P3/4K3 w - - 0 1",
+			to:       "4k3/8/8/8/4Pp2/8/8/4K3 b - - 0 1",
+			expected: "e3",
+		},
+		{
+			name:     "Black double push with enemy pawn on left",
+			from:     "4k3/3p4/8/2P5/8/8/8/4K3 b - - 0 1",
+			to:       "4k3/8/8/2Pp4/8/8/8/4K3 w - - 0 2",
+			expected: "d6",
+		},
+		{
+			name:     "Black double push with enemy pawn on right",
+			from:     "4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1",
+			to:       "4k3/8/8/3pP3/8/8/8/4K3 w - - 0 2",
+			expected: "d6",
+		},
+		{
+			name:     "White double push with enemy pawns on both sides",
+			from:     "4k3/8/8/8/3p1p2/8/4P3/4K3 w - - 0 1",
+			to:       "4k3/8/8/8/3pPp2/8/8/4K3 b - - 0 1",
+			expected: "e3",
+		},
+		{
+			name:     "Black double push with enemy pawns on both sides",
+			from:     "4k3/3p4/8/2P1P3/8/8/8/4K3 b - - 0 1",
+			to:       "4k3/8/8/2PpP3/8/8/8/4K3 w - - 0 2",
+			expected: "d6",
+		},
+		{
+			name:     "White a-file double push",
+			from:     "4k3/8/8/8/1p6/8/P7/4K3 w - - 0 1",
+			to:       "4k3/8/8/8/Pp6/8/8/4K3 b - - 0 1",
+			expected: "a3",
+		},
+		{
+			name:     "White h-file double push",
+			from:     "4k3/8/8/8/6p1/8/7P/4K3 w - - 0 1",
+			to:       "4k3/8/8/8/6pP/8/8/4K3 b - - 0 1",
+			expected: "h3",
+		},
+		{
+			name:     "Black a-file double push",
+			from:     "4k3/p7/8/1P6/8/8/8/4K3 b - - 0 1",
+			to:       "4k3/8/8/pP6/8/8/8/4K3 w - - 0 2",
+			expected: "a6",
+		},
+		{
+			name:     "Black h-file double push",
+			from:     "4k3/7p/8/6P1/8/8/8/4K3 b - - 0 1",
+			to:       "4k3/8/8/6Pp/8/8/8/4K3 w - - 0 2",
+			expected: "h6",
+		},
+		{
+			name:     "White double push without adjacent pawn",
+			from:     "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+			to:       "4k3/8/8/8/4P3/8/8/4K3 b - - 0 1",
+			expected: "-",
+		},
+		{
+			name:     "Black double push without adjacent pawn",
+			from:     "4k3/4p3/8/8/8/8/8/4K3 b - - 0 1",
+			to:       "4k3/8/8/4p3/8/8/8/4K3 w - - 0 2",
+			expected: "-",
+		},
+		{
+			name:     "Adjacent pawn has same color",
+			from:     "4k3/8/8/8/3P4/8/4P3/4K3 w - - 0 1",
+			to:       "4k3/8/8/8/3PP3/8/8/4K3 b - - 0 1",
+			expected: "-",
+		},
+		{
+			name:     "Adjacent enemy piece is not a pawn",
+			from:     "4k3/8/8/8/3n4/8/4P3/4K3 w - - 0 1",
+			to:       "4k3/8/8/8/3nP3/8/8/4K3 b - - 0 1",
+			expected: "-",
+		},
+		{
+			name:     "White single pawn push",
+			from:     "4k3/8/8/8/3p4/4P3/8/4K3 w - - 0 1",
+			to:       "4k3/8/8/8/3pP3/8/8/4K3 b - - 0 1",
+			expected: "-",
+		},
+		{
+			name:     "Black single pawn push",
+			from:     "4k3/8/3p4/4P3/8/8/8/4K3 b - - 0 1",
+			to:       "4k3/8/8/3pP3/8/8/8/4K3 w - - 0 2",
+			expected: "-",
+		},
+		{
+			name:     "Normal pawn capture",
+			from:     "4k3/8/8/8/3p4/4P3/8/4K3 w - - 0 1",
+			to:       "4k3/8/8/8/3P4/8/8/4K3 b - - 0 1",
+			expected: "-",
+		},
+		{
+			name:     "Rook moves two squares",
+			from:     "4k3/8/8/8/8/1p6/8/R3K3 w - - 0 1",
+			to:       "4k3/8/8/8/8/Rp6/8/4K3 b - - 1 1",
+			expected: "-",
+		},
+		{
+			name:     "Previous en passant opportunity expires",
+			from:     "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2",
+			to:       "4k3/8/8/3pP3/8/8/8/5K2 b - - 1 2",
+			expected: "-",
+		},
+		{
+			name:     "En passant capture does not create new target",
+			from:     "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2",
+			to:       "4k3/8/3P4/8/8/8/8/4K3 b - - 0 2",
+			expected: "-",
+		},
+	}
 
 	for _, test := range tests {
 		parseFrom, err := ParseFEN(test.from)
@@ -879,16 +1000,12 @@ func TestDetectEnPassant(t *testing.T) {
 		if err != nil {
 			panic(err)
 		}
-		castileString, err := gamehelpers.CheckIfMoveIsCastil(*parseFrom, *parseTo)
-		if err != nil {
-			panic(err)
-		}
-		res, err := game.UpDateCastilingState(castileString, move, *parseFrom)
+		res, err := game.DetectEnPassant(*parseFrom, *move)
 		if err != nil {
 			panic(err)
 		}
 
-		if res != res {
+		if res != test.expected {
 			t.Errorf(
 				"%s: expected %v, got %v",
 				test.name, test.expected, res,
