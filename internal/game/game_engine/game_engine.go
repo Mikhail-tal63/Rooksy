@@ -35,6 +35,7 @@ func SubmitMove(fen Fen, NewBoard [8][8]Piece) (*Fen, error) {
 	fiftymove := FiftyMoveCounter(*move, fen.Board, fen.FiftyMove)
 	finalFEN := Fen{
 		Board:         NewBoard,
+		ActiveColor:   fen.ActiveColor ^ 1,
 		EnPassant:     enPassant,
 		Castling:      castil,
 		FiftyMove:     fiftymove,

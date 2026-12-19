@@ -15,3 +15,10 @@ type Clock struct {
 	ActiveColor   Colors
 	TurnStartedAt time.Time
 }
+type CreateClockPayload struct {
+	WhiteTime     time.Duration
+	BlackTime     time.Duration
+	Increment     time.Duration
+	ActiveColor   Colors
+	TurnStartedAt time.Time
+}
