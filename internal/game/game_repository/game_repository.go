@@ -3,6 +3,8 @@ package gamerepository
 import (
 	"context"
 
+	"github.com/google/uuid"
+
 	database "github.com/Mikhail-Tal63/Rooksy/database/db"
 )
 
@@ -22,4 +24,19 @@ func (r *GameRepository) CreateGame(ctx context.Context, game database.CreateGam
 		return nil, err
 	}
 	return &storedGame, nil
+}
+
+func (r *GameRepository) CreateGameByLink(ctx context.Context, game database.CreateGameByLinkParams) (uuid.UUID, error) {
+	createrID, err := r.query.CreateGameByLink(ctx, game)
+	if err != nil {
+		return createrID, err
+	}
+	return createrID, nil
+}
+func (r *GameRepository) JoinGameByLink(ctx context.Context, game database.JoinGameByLinkParams) (*database.Game, error) {
+	createrID, err := r.query.JoinGameByLink(ctx, game)
+	if err != nil {
+		return nil, err
+	}
+	return &createrID, nil
 }
