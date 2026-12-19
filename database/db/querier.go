@@ -12,10 +12,12 @@ import (
 
 type Querier interface {
 	CreateGame(ctx context.Context, arg CreateGameParams) (Game, error)
+	CreateGameByLink(ctx context.Context, arg CreateGameByLinkParams) (uuid.UUID, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (GetUserByIDRow, error)
 	GetUserByUsername(ctx context.Context, username string) (GetUserByUsernameRow, error)
+	JoinGameByLink(ctx context.Context, arg JoinGameByLinkParams) (Game, error)
 }
 
 var _ Querier = (*Queries)(nil)

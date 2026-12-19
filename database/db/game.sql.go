@@ -8,6 +8,7 @@ package database
 import (
 	"context"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -53,6 +54,86 @@ func (q *Queries) CreateGame(ctx context.Context, arg CreateGameParams) (Game, e
 		arg.TurnStartedAt,
 		arg.StartedAt,
 	)
+	var i Game
+	err := row.Scan(
+		&i.ID,
+		&i.WhiteID,
+		&i.BlackID,
+		&i.Status,
+		&i.Result,
+		&i.InitialFen,
+		&i.CurrentFen,
+		&i.TimeControlMs,
+		&i.IncrementMs,
+		&i.WhiteTimeMs,
+		&i.BlackTimeMs,
+		&i.TurnStartedAt,
+		&i.CreatedAt,
+		&i.StartedAt,
+		&i.EndedAt,
+	)
+	return i, err
+}
+
+const createGameByLink = `-- name: CreateGameByLink :one
+INSERT INTO games(
+    white_id,
+    time_control_ms,
+    white_time_ms,
+    black_time_ms,
+    turn_started_at
+    
+)VALUES(
+    $1,
+    $2,
+    $3,
+    $4,
+    $5
+   
+)
+RETURNING id
+`
+
+type CreateGameByLinkParams struct {
+	WhiteID       pgtype.UUID        `json:"white_id"`
+	TimeControlMs int64              `json:"time_control_ms"`
+	WhiteTimeMs   int64              `json:"white_time_ms"`
+	BlackTimeMs   int64              `json:"black_time_ms"`
+	TurnStartedAt pgtype.Timestamptz `json:"turn_started_at"`
+}
+
+func (q *Queries) CreateGameByLink(ctx context.Context, arg CreateGameByLinkParams) (uuid.UUID, error) {
+	row := q.db.QueryRow(ctx, createGameByLink,
+		arg.WhiteID,
+		arg.TimeControlMs,
+		arg.WhiteTimeMs,
+		arg.BlackTimeMs,
+		arg.TurnStartedAt,
+	)
+	var id uuid.UUID
+	err := row.Scan(&id)
+	return id, err
+}
+
+const joinGameByLink = `-- name: JoinGameByLink :one
+UPDATE games
+SET black_id = $1,
+    status = 'active',
+    started_at = NOW()
+WHERE id = $2
+AND status = 'waiting'
+AND black_id IS NULL
+AND white_id <> $1
+RETURNING id, white_id, black_id, status, result, initial_fen, current_fen, time_control_ms, increment_ms, white_time_ms, black_time_ms, turn_started_at, created_at, started_at, ended_at
+`
+
+type JoinGameByLinkParams struct {
+	BlackID pgtype.UUID `json:"black_id"`
+	ID      uuid.UUID   `json:"id"`
+}
+
+func (q *Queries) JoinGameByLink(ctx context.Context, arg JoinGameByLinkParams) (Game, error) {
+	row := q.db.QueryRow(ctx, joinGameByLink, arg.BlackID, arg.ID)
 	var i Game
 	err := row.Scan(
 		&i.ID,

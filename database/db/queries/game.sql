@@ -18,3 +18,32 @@ INSERT INTO games(
     $7
 )
 RETURNING *;
+
+-- name: CreateGameByLink :one
+INSERT INTO games(
+    white_id,
+    time_control_ms,
+    white_time_ms,
+    black_time_ms,
+    turn_started_at
+    
+)VALUES(
+    $1,
+    $2,
+    $3,
+    $4,
+    $5
+   
+)
+RETURNING id;
+
+-- name: JoinGameByLink :one
+UPDATE games
+SET black_id = $1,
+    status = 'active',
+    started_at = NOW()
+WHERE id = $2
+AND status = 'waiting'
+AND black_id IS NULL
+AND white_id <> $1
+RETURNING *;
