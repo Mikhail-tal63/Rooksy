@@ -39,8 +39,8 @@ func (c *ClockEngine) CreateClock(clock CreateClockPayload) (*Clock, error) {
 }
 
 func (c *ClockEngine) UpdateClock() error {
-	newStarturn := time.Now
-	elapsed := time.Since(c.Clock.TurnStartedAt)
+	now := time.Now()
+	elapsed := now.Sub(c.Clock.TurnStartedAt)
 	var remaining *time.Duration
 	switch c.Clock.ActiveColor {
 	case gameDTO.White:
@@ -57,7 +57,20 @@ func (c *ClockEngine) UpdateClock() error {
 		return game_errors.ErrTimeExpired
 	}
 	*remaining += c.Clock.Increment
-	c.Clock.TurnStartedAt = newStarturn()
+	c.Clock.TurnStartedAt = now
 	c.Clock.ActiveColor ^= 1
 	return nil
+}
+func (c *ClockEngine) RemainingTime() time.Duration {
+	elapsed := time.Since(c.Clock.TurnStartedAt)
+
+	switch c.Clock.ActiveColor {
+	case gameDTO.White:
+		return max(0, c.Clock.WhiteTime-elapsed)
+
+	case gameDTO.Black:
+		return max(0, c.Clock.BlackTime-elapsed)
+	}
+
+	return 0
 }
