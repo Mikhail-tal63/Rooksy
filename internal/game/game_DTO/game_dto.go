@@ -67,7 +67,6 @@ type Game struct {
 }
 
 type CreateGameByLinkPayload struct {
-	WhiteID       uuid.UUID
 	TimeControlMs int64
 	WhiteTimeMs   int64
 	BlackTimeMs   int64

@@ -22,10 +22,10 @@ func NewGameService(Repo gamerepository.GameRepository) *GameService {
 	}
 }
 
-func (s *GameService) CreateGameByLink(ctx context.Context, payload gameDTO.CreateGameByLinkPayload) (uuid.UUID, error) {
+func (s *GameService) CreateGameByLink(ctx context.Context, payload gameDTO.CreateGameByLinkPayload, userId uuid.UUID) (uuid.UUID, error) {
 
 	game := database.CreateGameByLinkParams{
-		WhiteID:       util.ConvertUUIDToPGUUID(payload.WhiteID),
+		WhiteID:       util.ConvertUUIDToPGUUID(userId),
 		TimeControlMs: payload.BlackTimeMs,
 		WhiteTimeMs:   payload.WhiteTimeMs,
 		BlackTimeMs:   payload.BlackTimeMs,
