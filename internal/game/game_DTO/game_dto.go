@@ -1,5 +1,9 @@
 package gameDTO
 
+import (
+	"github.com/google/uuid"
+)
+
 type Fen struct {
 	Board [8][8]Piece
 
@@ -54,4 +58,17 @@ type Position struct {
 type Move struct {
 	From Position
 	To   Position
+}
+
+type CsreateGamePayload struct {
+}
+
+type Game struct {
+}
+
+type CreateGameByLinkPayload struct {
+	WhiteID       uuid.UUID
+	TimeControlMs int64
+	WhiteTimeMs   int64
+	BlackTimeMs   int64
 }
