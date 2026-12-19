@@ -42,3 +42,17 @@ func (s *GameService) CreateGameByLink(ctx context.Context, payload gameDTO.Crea
 
 	return id, err
 }
+func (s *GameService) JoinGameByLink(ctx context.Context, payload gameDTO.JoinGameByLinkPayload) (*database.Game, error) {
+
+	game := database.JoinGameByLinkParams{
+		BlackID: util.ConvertUUIDToPGUUID(payload.BlackID),
+		ID:      payload.ID,
+	}
+
+	join, err := s.Repository.JoinGameByLink(ctx, game)
+	if err != nil {
+		return nil, err
+	}
+
+	return join, err
+}

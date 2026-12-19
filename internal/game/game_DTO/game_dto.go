@@ -72,3 +72,7 @@ type CreateGameByLinkPayload struct {
 	WhiteTimeMs   int64
 	BlackTimeMs   int64
 }
+type JoinGameByLinkPayload struct {
+	BlackID uuid.UUID
+	ID      uuid.UUID
+}
