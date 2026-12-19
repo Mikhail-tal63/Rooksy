@@ -22,3 +22,7 @@ type CreateClockPayload struct {
 	ActiveColor   Colors
 	TurnStartedAt time.Time
 }
+type UpdateClockPayload struct {
+	StartTime   time.Time
+	ActiveColor Colors
+}

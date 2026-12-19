@@ -1,6 +1,11 @@
 package gameclock
 
-import "github.com/Mikhail-Tal63/Rooksy/internal/game/game_errors"
+import (
+	"time"
+
+	gameDTO "github.com/Mikhail-Tal63/Rooksy/internal/game/game_DTO"
+	"github.com/Mikhail-Tal63/Rooksy/internal/game/game_errors"
+)
 
 type ClockEngine struct {
 	Clock Clock
@@ -31,4 +36,28 @@ func (c *ClockEngine) CreateClock(clock CreateClockPayload) (*Clock, error) {
 		ActiveColor:   0,
 		TurnStartedAt: clock.TurnStartedAt,
 	}, nil
+}
+
+func (c *ClockEngine) UpdateClock() error {
+	newStarturn := time.Now
+	elapsed := time.Since(c.Clock.TurnStartedAt)
+	var remaining *time.Duration
+	switch c.Clock.ActiveColor {
+	case gameDTO.White:
+		remaining = &c.Clock.WhiteTime
+
+	case gameDTO.Black:
+		remaining = &c.Clock.BlackTime
+	default:
+		return game_errors.ErrInvalidActiveColor
+	}
+	*remaining -= elapsed
+	if *remaining <= 0 {
+		*remaining = 0
+		return game_errors.ErrTimeExpired
+	}
+	*remaining += c.Clock.Increment
+	c.Clock.TurnStartedAt = newStarturn()
+	c.Clock.ActiveColor ^= 1
+	return nil
 }
