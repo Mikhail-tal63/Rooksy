@@ -7,6 +7,9 @@ import (
 	database "github.com/Mikhail-Tal63/Rooksy/database/db"
 	"github.com/Mikhail-Tal63/Rooksy/internal/auth"
 	"github.com/Mikhail-Tal63/Rooksy/internal/config"
+	gamehandler "github.com/Mikhail-Tal63/Rooksy/internal/game/game_handler"
+	gamerepository "github.com/Mikhail-Tal63/Rooksy/internal/game/game_repository"
+	gameservice "github.com/Mikhail-Tal63/Rooksy/internal/game/game_service"
 	"github.com/Mikhail-Tal63/Rooksy/internal/middleware"
 	"github.com/gorilla/mux"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -39,7 +42,12 @@ func (s *API) Run(cfg *config.Config) error {
 	authService := auth.NewAuthService(authRepository, []byte(cfg.JwtSecret))
 	authHandler := auth.NewAuthHandler(authService)
 
+	gameRepository := gamerepository.NewGameRepository(query)
+	gameService := gameservice.NewGameService(*gameRepository)
+	gameHandler := gamehandler.NewGameHandler(*gameService)
+
 	// ── Router ──────────────────────────────────────────────
+	gameHandler.GameRoute(apiRouter, protacted)
 	authHandler.Router(apiRouter, protacted)
 
 	log.Printf("App is listening on %s", s.Port)

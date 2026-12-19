@@ -38,5 +38,6 @@ func (r *GameRepository) JoinGameByLink(ctx context.Context, game database.JoinG
 	if err != nil {
 		return nil, err
 	}
+
 	return &createrID, nil
 }

@@ -67,9 +67,9 @@ type Game struct {
 }
 
 type CreateGameByLinkPayload struct {
-	TimeControlMs int64
-	WhiteTimeMs   int64
-	BlackTimeMs   int64
+	TimeControlMs int64 `json:"time_control"`
+	WhiteTimeMs   int64 `json:"white_time"`
+	BlackTimeMs   int64 `json:"black_time"`
 }
 type JoinGameByLinkPayload struct {
 	BlackID uuid.UUID

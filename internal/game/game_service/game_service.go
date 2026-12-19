@@ -23,10 +23,9 @@ func NewGameService(Repo gamerepository.GameRepository) *GameService {
 }
 
 func (s *GameService) CreateGameByLink(ctx context.Context, payload gameDTO.CreateGameByLinkPayload, userId uuid.UUID) (uuid.UUID, error) {
-
 	game := database.CreateGameByLinkParams{
 		WhiteID:       util.ConvertUUIDToPGUUID(userId),
-		TimeControlMs: payload.BlackTimeMs,
+		TimeControlMs: payload.TimeControlMs,
 		WhiteTimeMs:   payload.WhiteTimeMs,
 		BlackTimeMs:   payload.BlackTimeMs,
 		TurnStartedAt: pgtype.Timestamptz{
@@ -51,8 +50,9 @@ func (s *GameService) JoinGameByLink(ctx context.Context, payload gameDTO.JoinGa
 
 	join, err := s.Repository.JoinGameByLink(ctx, game)
 	if err != nil {
+
 		return nil, err
 	}
 
-	return join, err
+	return join, nil
 }
