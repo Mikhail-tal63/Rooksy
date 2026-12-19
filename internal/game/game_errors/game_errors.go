@@ -62,6 +62,9 @@ var (
 	ErrClockNotRunning     error = &GameErrors{"game clock is not running", http.StatusConflict, "CLOCK_NOT_RUNNING"}
 	ErrClockAlreadyRunning error = &GameErrors{"game clock is already running", http.StatusConflict, "CLOCK_ALREADY_RUNNING"}
 	ErrTimeExpired         error = &GameErrors{"player's time has expired", http.StatusConflict, "TIME_EXPIRED"}
+	ErrInvalidClockTime    error = &GameErrors{"clock time must be greater than zero", http.StatusBadRequest, "INVALID_CLOCK_TIME"}
+	ErrInvalidIncrement    error = &GameErrors{"increment cannot be negative", http.StatusBadRequest, "INVALID_INCREMENT"}
+	ErrInvalidStartTime    error = &GameErrors{"turn start time cannot be zero", http.StatusBadRequest, "INVALID_START_TIME"}
 
 	// History and state errors
 	ErrInvalidMoveHistory   error = &GameErrors{"invalid move history", http.StatusBadRequest, "INVALID_MOVE_HISTORY"}
