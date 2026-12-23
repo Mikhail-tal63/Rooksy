@@ -5,17 +5,22 @@ import (
 	gamehelpers "github.com/Mikhail-Tal63/Rooksy/internal/game/game_helpers"
 )
 
-func SubmitMove(fen Fen, NewBoard [8][8]Piece) (*Fen, error) {
+func SubmitMove(stringfen string, NewBoard [8][8]Piece) (*Fen, error) {
+	fen, err := gamehelpers.ParseFEN(stringfen)
+	if err != nil {
+		return nil, err
+	}
+
 	newfen := MockFEN(NewBoard)
-	move, err := gamehelpers.LocateMove(&fen, &newfen)
+	move, err := gamehelpers.LocateMove(fen, &newfen)
 	if err != nil {
 		return nil, err
 	}
-	castileString, err := gamehelpers.CheckIfMoveIsCastil(fen, newfen)
+	castileString, err := gamehelpers.CheckIfMoveIsCastil(*fen, newfen)
 	if err != nil {
 		return nil, err
 	}
-	legal, err := ValidateMove(castileString, move, fen, newfen)
+	legal, err := ValidateMove(castileString, move, *fen, newfen)
 	if err != nil {
 		return nil, err
 	}
@@ -23,11 +28,11 @@ func SubmitMove(fen Fen, NewBoard [8][8]Piece) (*Fen, error) {
 		return nil, err
 	}
 
-	enPassant, err := DetectEnPassant(fen, *move)
+	enPassant, err := DetectEnPassant(*fen, *move)
 	if err != nil {
 		return nil, err
 	}
-	castil, err := UpDateCastilingState(castileString, move, fen)
+	castil, err := UpDateCastilingState(castileString, move, *fen)
 	if err != nil {
 		return nil, err
 	}
