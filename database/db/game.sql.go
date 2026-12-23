@@ -115,6 +115,33 @@ func (q *Queries) CreateGameByLink(ctx context.Context, arg CreateGameByLinkPara
 	return id, err
 }
 
+const getGameByID = `-- name: GetGameByID :one
+SELECT id, white_id, black_id, status, result, initial_fen, current_fen, time_control_ms, increment_ms, white_time_ms, black_time_ms, turn_started_at, created_at, started_at, ended_at FROM games WHERE id ==$1
+`
+
+func (q *Queries) GetGameByID(ctx context.Context, id uuid.UUID) (Game, error) {
+	row := q.db.QueryRow(ctx, getGameByID, id)
+	var i Game
+	err := row.Scan(
+		&i.ID,
+		&i.WhiteID,
+		&i.BlackID,
+		&i.Status,
+		&i.Result,
+		&i.InitialFen,
+		&i.CurrentFen,
+		&i.TimeControlMs,
+		&i.IncrementMs,
+		&i.WhiteTimeMs,
+		&i.BlackTimeMs,
+		&i.TurnStartedAt,
+		&i.CreatedAt,
+		&i.StartedAt,
+		&i.EndedAt,
+	)
+	return i, err
+}
+
 const joinGameByLink = `-- name: JoinGameByLink :one
 UPDATE games
 SET black_id = $1,

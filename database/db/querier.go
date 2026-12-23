@@ -15,6 +15,7 @@ type Querier interface {
 	CreateGameByLink(ctx context.Context, arg CreateGameByLinkParams) (uuid.UUID, error)
 	CreateMove(ctx context.Context, arg CreateMoveParams) error
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
+	GetGameByID(ctx context.Context, id uuid.UUID) (Game, error)
 	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (GetUserByIDRow, error)
 	GetUserByUsername(ctx context.Context, username string) (GetUserByUsernameRow, error)

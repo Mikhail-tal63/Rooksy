@@ -47,3 +47,6 @@ AND status = 'waiting'
 AND black_id IS NULL
 AND white_id <> $1
 RETURNING *;
+
+-- name: GetGameByID :one
+SELECT * FROM games WHERE id ==$1;
