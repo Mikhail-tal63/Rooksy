@@ -50,6 +50,14 @@ func (r *GameRepository) GetGameByID(ctx context.Context, id uuid.UUID) (*databa
 	return &game, nil
 }
 
+func (r *GameRepository) MakeMove(ctx context.Context, changes database.MakeMoveParams) (*database.Game, error) {
+	game, err := r.query.MakeMove(ctx, changes)
+	if err != nil {
+		return nil, err
+	}
+	return &game, nil
+}
+
 func (r *GameRepository) CreateMove(ctx context.Context, move database.CreateMoveParams) error {
 	err := r.query.CreateMove(ctx, move)
 	if err != nil {
