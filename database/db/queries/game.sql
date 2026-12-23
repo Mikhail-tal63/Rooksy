@@ -62,5 +62,5 @@ WHERE id = $4
     AND status = 'active'
     AND black_id IS NOT NULL
     AND white_id IS NOT NULL
-    AND (white_id = $5 OR black_id = $5)
+    
 RETURNING *;

@@ -192,16 +192,15 @@ WHERE id = $4
     AND status = 'active'
     AND black_id IS NOT NULL
     AND white_id IS NOT NULL
-    AND (white_id = $5 OR black_id = $5)
+    
 RETURNING id, white_id, black_id, status, result, initial_fen, current_fen, time_control_ms, increment_ms, white_time_ms, black_time_ms, turn_started_at, created_at, started_at, ended_at
 `
 
 type MakeMoveParams struct {
-	CurrentFen  string      `json:"current_fen"`
-	WhiteTimeMs int64       `json:"white_time_ms"`
-	BlackTimeMs int64       `json:"black_time_ms"`
-	ID          uuid.UUID   `json:"id"`
-	WhiteID     pgtype.UUID `json:"white_id"`
+	CurrentFen  string    `json:"current_fen"`
+	WhiteTimeMs int64     `json:"white_time_ms"`
+	BlackTimeMs int64     `json:"black_time_ms"`
+	ID          uuid.UUID `json:"id"`
 }
 
 func (q *Queries) MakeMove(ctx context.Context, arg MakeMoveParams) (Game, error) {
@@ -210,7 +209,6 @@ func (q *Queries) MakeMove(ctx context.Context, arg MakeMoveParams) (Game, error
 		arg.WhiteTimeMs,
 		arg.BlackTimeMs,
 		arg.ID,
-		arg.WhiteID,
 	)
 	var i Game
 	err := row.Scan(

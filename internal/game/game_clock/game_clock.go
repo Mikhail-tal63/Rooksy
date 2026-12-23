@@ -17,7 +17,7 @@ func NewClockEngine(clock Clock) *ClockEngine {
 	}
 }
 
-func (c *ClockEngine) CreateClock(clock CreateClockPayload) (*Clock, error) {
+func CreateClock(clock CreateClockPayload) (*Clock, error) {
 
 	if clock.WhiteTime <= 0 || clock.BlackTime <= 0 {
 		return nil, game_errors.ErrInvalidTimeControl

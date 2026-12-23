@@ -5,6 +5,7 @@ import (
 
 	gameDTO "github.com/Mikhail-Tal63/Rooksy/internal/game/game_DTO"
 	gameservice "github.com/Mikhail-Tal63/Rooksy/internal/game/game_service"
+
 	"github.com/Mikhail-Tal63/Rooksy/internal/middleware"
 	errorhandler "github.com/Mikhail-Tal63/Rooksy/util/errorHandler"
 	"github.com/Mikhail-Tal63/Rooksy/util/jso"

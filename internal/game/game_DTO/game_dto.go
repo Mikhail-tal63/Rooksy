@@ -75,3 +75,7 @@ type JoinGameByLinkPayload struct {
 	BlackID uuid.UUID
 	ID      uuid.UUID
 }
+type MakeMovePayload struct {
+	Board [8][8]Piece
+	Id    uuid.UUID
+}

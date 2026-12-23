@@ -436,7 +436,7 @@ func LocateMove(firstFEN, secondFEN *Fen) (*Move, error) {
 	return move, nil
 }
 
-func ParseToStringEnPassant(pos Position) (string, error) {
+func ParseMoveToString(pos Position) (string, error) {
 
 	rank := pos.Rank
 

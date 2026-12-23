@@ -43,7 +43,7 @@ func (s *API) Run(cfg *config.Config) error {
 	authHandler := auth.NewAuthHandler(authService)
 
 	gameRepository := gamerepository.NewGameRepository(query)
-	gameService := gameservice.NewGameService(*gameRepository)
+	gameService := gameservice.NewGameService(*gameRepository, s.DB)
 	gameHandler := gamehandler.NewGameHandler(*gameService)
 
 	// ── Router ──────────────────────────────────────────────
