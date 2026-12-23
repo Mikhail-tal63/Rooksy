@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 
 	database "github.com/Mikhail-Tal63/Rooksy/database/db"
 )
@@ -17,7 +18,11 @@ func NewGameRepository(q *database.Queries) *GameRepository {
 		query: q,
 	}
 }
-
+func (r *GameRepository) WithTx(tx pgx.Tx) *GameRepository {
+	return &GameRepository{
+		query: r.query.WithTx(tx),
+	}
+}
 func (r *GameRepository) CreateGame(ctx context.Context, game database.CreateGameParams) (*database.Game, error) {
 	storedGame, err := r.query.CreateGame(ctx, game)
 	if err != nil {
