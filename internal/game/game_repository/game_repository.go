@@ -41,3 +41,10 @@ func (r *GameRepository) JoinGameByLink(ctx context.Context, game database.JoinG
 
 	return &createrID, nil
 }
+func (r *GameRepository) CreateMove(ctx context.Context, move database.CreateMoveParams) error {
+	err := r.query.CreateMove(ctx, move)
+	if err != nil {
+		return err
+	}
+	return nil
+}
