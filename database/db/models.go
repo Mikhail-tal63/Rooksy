@@ -5,9 +5,40 @@
 package database
 
 import (
+	"time"
+
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 )
+
+type Game struct {
+	ID            uuid.UUID          `json:"id"`
+	WhiteID       pgtype.UUID        `json:"white_id"`
+	BlackID       pgtype.UUID        `json:"black_id"`
+	Status        string             `json:"status"`
+	Result        pgtype.Text        `json:"result"`
+	InitialFen    string             `json:"initial_fen"`
+	CurrentFen    string             `json:"current_fen"`
+	TimeControlMs int64              `json:"time_control_ms"`
+	IncrementMs   int64              `json:"increment_ms"`
+	WhiteTimeMs   int64              `json:"white_time_ms"`
+	BlackTimeMs   int64              `json:"black_time_ms"`
+	TurnStartedAt pgtype.Timestamptz `json:"turn_started_at"`
+	CreatedAt     time.Time          `json:"created_at"`
+	StartedAt     pgtype.Timestamptz `json:"started_at"`
+	EndedAt       pgtype.Timestamptz `json:"ended_at"`
+}
+
+type Move struct {
+	GameID     uuid.UUID   `json:"game_id"`
+	Ply        int32       `json:"ply"`
+	PlayerID   uuid.UUID   `json:"player_id"`
+	FromSquare string      `json:"from_square"`
+	ToSquare   string      `json:"to_square"`
+	Promotion  pgtype.Text `json:"promotion"`
+	FenAfter   string      `json:"fen_after"`
+	CreatedAt  time.Time   `json:"created_at"`
+}
 
 type User struct {
 	ID           uuid.UUID        `json:"id"`
