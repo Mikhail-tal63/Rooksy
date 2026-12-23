@@ -29,6 +29,17 @@ type Game struct {
 	EndedAt       pgtype.Timestamptz `json:"ended_at"`
 }
 
+type Move struct {
+	GameID     uuid.UUID   `json:"game_id"`
+	Ply        int32       `json:"ply"`
+	PlayerID   uuid.UUID   `json:"player_id"`
+	FromSquare string      `json:"from_square"`
+	ToSquare   string      `json:"to_square"`
+	Promotion  pgtype.Text `json:"promotion"`
+	FenAfter   string      `json:"fen_after"`
+	CreatedAt  time.Time   `json:"created_at"`
+}
+
 type User struct {
 	ID           uuid.UUID        `json:"id"`
 	FirstName    string           `json:"first_name"`

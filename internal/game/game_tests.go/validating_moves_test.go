@@ -1678,11 +1678,17 @@ func TestValidateLegalCastiling(t *testing.T) {
 		}
 
 		valid, err := gamevalidate.ValidateCastiling(*parseFrom, test.to)
-		if err != nil {
-			if err != nil && err != game_errors.ErrIllegalMove && err != game_errors.ErrKingInCheck && err != game_errors.ErrInvalidCastling {
-				panic(err)
-			}
+
+		switch err {
+		case err,
+			game_errors.ErrInvalidCastlingRights,
+			game_errors.ErrIllegalMove,
+			game_errors.ErrKingInCheck,
+			game_errors.ErrInvalidCastling:
+		default:
+			panic(err)
 		}
+
 		if valid != test.expected {
 			t.Errorf(
 				"%s: expected %v, got %v",

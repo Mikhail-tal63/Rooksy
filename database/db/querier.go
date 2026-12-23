@@ -13,6 +13,7 @@ import (
 type Querier interface {
 	CreateGame(ctx context.Context, arg CreateGameParams) (Game, error)
 	CreateGameByLink(ctx context.Context, arg CreateGameByLinkParams) (uuid.UUID, error)
+	CreateMove(ctx context.Context, arg CreateMoveParams) error
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (GetUserByIDRow, error)
