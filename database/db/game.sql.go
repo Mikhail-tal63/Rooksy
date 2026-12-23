@@ -116,7 +116,7 @@ func (q *Queries) CreateGameByLink(ctx context.Context, arg CreateGameByLinkPara
 }
 
 const getGameByID = `-- name: GetGameByID :one
-SELECT id, white_id, black_id, status, result, initial_fen, current_fen, time_control_ms, increment_ms, white_time_ms, black_time_ms, turn_started_at, created_at, started_at, ended_at FROM games WHERE id ==$1
+SELECT id, white_id, black_id, status, result, initial_fen, current_fen, time_control_ms, increment_ms, white_time_ms, black_time_ms, turn_started_at, created_at, started_at, ended_at FROM games WHERE id =$1
 `
 
 func (q *Queries) GetGameByID(ctx context.Context, id uuid.UUID) (Game, error) {
@@ -161,6 +161,57 @@ type JoinGameByLinkParams struct {
 
 func (q *Queries) JoinGameByLink(ctx context.Context, arg JoinGameByLinkParams) (Game, error) {
 	row := q.db.QueryRow(ctx, joinGameByLink, arg.BlackID, arg.ID)
+	var i Game
+	err := row.Scan(
+		&i.ID,
+		&i.WhiteID,
+		&i.BlackID,
+		&i.Status,
+		&i.Result,
+		&i.InitialFen,
+		&i.CurrentFen,
+		&i.TimeControlMs,
+		&i.IncrementMs,
+		&i.WhiteTimeMs,
+		&i.BlackTimeMs,
+		&i.TurnStartedAt,
+		&i.CreatedAt,
+		&i.StartedAt,
+		&i.EndedAt,
+	)
+	return i, err
+}
+
+const makeMove = `-- name: MakeMove :one
+UPDATE games
+SET current_fen = $1,
+    white_time_ms = $2,
+    black_time_ms = $3,
+    turn_started_at = NOW()
+WHERE id = $4
+    AND status = 'active'
+    AND black_id IS NOT NULL
+    AND white_id IS NOT NULL
+    AND (white_id = $5 OR black_id = $5)
+RETURNING id, white_id, black_id, status, result, initial_fen, current_fen, time_control_ms, increment_ms, white_time_ms, black_time_ms, turn_started_at, created_at, started_at, ended_at
+`
+
+type MakeMoveParams struct {
+	CurrentFen  string      `json:"current_fen"`
+	WhiteTimeMs int64       `json:"white_time_ms"`
+	BlackTimeMs int64       `json:"black_time_ms"`
+	ID          uuid.UUID   `json:"id"`
+	WhiteID     pgtype.UUID `json:"white_id"`
+}
+
+func (q *Queries) MakeMove(ctx context.Context, arg MakeMoveParams) (Game, error) {
+	row := q.db.QueryRow(ctx, makeMove,
+		arg.CurrentFen,
+		arg.WhiteTimeMs,
+		arg.BlackTimeMs,
+		arg.ID,
+		arg.WhiteID,
+	)
 	var i Game
 	err := row.Scan(
 		&i.ID,

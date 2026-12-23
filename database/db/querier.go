@@ -20,6 +20,7 @@ type Querier interface {
 	GetUserByID(ctx context.Context, id uuid.UUID) (GetUserByIDRow, error)
 	GetUserByUsername(ctx context.Context, username string) (GetUserByUsernameRow, error)
 	JoinGameByLink(ctx context.Context, arg JoinGameByLinkParams) (Game, error)
+	MakeMove(ctx context.Context, arg MakeMoveParams) (Game, error)
 }
 
 var _ Querier = (*Queries)(nil)

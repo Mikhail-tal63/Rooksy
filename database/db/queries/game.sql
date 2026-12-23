@@ -49,4 +49,18 @@ AND white_id <> $1
 RETURNING *;
 
 -- name: GetGameByID :one
-SELECT * FROM games WHERE id ==$1;
+SELECT * FROM games WHERE id =$1;
+
+
+-- name: MakeMove :one
+UPDATE games
+SET current_fen = $1,
+    white_time_ms = $2,
+    black_time_ms = $3,
+    turn_started_at = NOW()
+WHERE id = $4
+    AND status = 'active'
+    AND black_id IS NOT NULL
+    AND white_id IS NOT NULL
+    AND (white_id = $5 OR black_id = $5)
+RETURNING *;
