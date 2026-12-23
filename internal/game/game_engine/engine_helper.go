@@ -53,10 +53,10 @@ func DetectEnPassant(fen Fen, move Move) (string, error) {
 	enpassant := Position{File: (file + move.To.File) / 2, Rank: rank}
 
 	if rank < 7 && fen.Board[move.To.File][move.To.Rank+1].Color == color^1 && fen.Board[move.To.File][move.To.Rank+1].Type == Pawn {
-		return gamehelpers.ParseToStringEnPassant(enpassant)
+		return gamehelpers.ParseMoveToString(enpassant)
 	}
 	if rank > 0 && fen.Board[move.To.File][move.To.Rank-1].Color == color^1 && fen.Board[move.To.File][move.To.Rank-1].Type == Pawn {
-		return gamehelpers.ParseToStringEnPassant(enpassant)
+		return gamehelpers.ParseMoveToString(enpassant)
 	}
 	return "-", nil
 }
